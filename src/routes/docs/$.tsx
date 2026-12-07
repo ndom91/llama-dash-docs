@@ -4,7 +4,7 @@ import { staticFunctionMiddleware } from "@tanstack/start-static-server-function
 import browserCollections from "collections/browser";
 import { useFumadocsLoader } from "fumadocs-core/source/client";
 import type { TOCItemType } from "fumadocs-core/toc";
-import { DocsLayout } from "fumadocs-ui/layouts/docs";
+import { DocsLayout } from "fumadocs-ui/layouts/glass";
 import {
   DocsBody,
   DocsDescription,
@@ -13,8 +13,8 @@ import {
   MarkdownCopyButton,
   PageLastUpdate,
   ViewOptionsPopover,
-} from "fumadocs-ui/layouts/docs/page";
-import { type ComponentType, type CSSProperties, Suspense } from "react";
+} from "fumadocs-ui/layouts/glass/page";
+import { type ComponentType, Suspense } from "react";
 import { useMDXComponents } from "@/components/mdx";
 import { baseOptions } from "@/lib/layout.shared";
 import { gitConfig } from "@/lib/shared";
@@ -28,10 +28,6 @@ type DocsFrontmatter = {
 type MDXContent = ComponentType<{
   components?: ReturnType<typeof useMDXComponents>;
 }>;
-
-const docsLayoutStyle = {
-  "--fd-sidebar-col": "var(--ld-sidebar-col)",
-} as CSSProperties;
 
 export const Route = createFileRoute("/docs/$")({
   component: Page,
@@ -128,11 +124,7 @@ function Page() {
   );
 
   return (
-    <DocsLayout
-      {...baseOptions()}
-      tree={pageTree}
-      containerProps={{ style: docsLayoutStyle }}
-    >
+    <DocsLayout {...baseOptions()} tree={pageTree}>
       <Link to={markdownUrl} hidden />
       <Suspense>
         {clientLoader.useContent(path, { markdownUrl, path, lastModifiedTime })}

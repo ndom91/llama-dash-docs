@@ -496,7 +496,7 @@ function SessionCard() {
     <div className="ld-window ld-session-card">
       <div className="ld-session-head">
         <span>
-          Deny .ssh/ and .aws/ in Claude settings.json <b>claude-code</b>
+          Investigate chat widget filters <b>claude-code</b>
         </span>
         <span>20 req · 45m · $1.61</span>
       </div>
