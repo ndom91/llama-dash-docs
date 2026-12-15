@@ -61,7 +61,7 @@ export NO_PROXY=localhost,127.0.0.1
 
 The username can be anything; the password is your key. `NO_PROXY` keeps the agent's own calls to llama-dash direct.
 
-Use llama-dash's own port (the `PORT` it listens on, default `3000`), not a reverse-proxy URL. Reverse proxies don't pass `CONNECT` through. If llama-dash runs on another machine, use its address instead of `localhost`.
+Use llama-dash's own port (the `PORT` it listens on, default `3000`), not your reverse-proxy URL. Ordinary reverse proxies don't pass proxy tunnels through; see [Behind a reverse proxy](#behind-a-reverse-proxy) for a workaround. If llama-dash runs on another machine, use its address instead of `localhost`.
 
 `http://` is correct here and normal for a proxy: the agent's own HTTPS still runs encrypted inside the tunnel.
 
@@ -86,11 +86,10 @@ The connection appears on the Network page a moment after it closes.
 </Steps>
 
 <Callout type="warn">
-  The proxy hop is plain `http://`, so keep it on a network you trust. Agents
-  need to reach llama-dash's port directly, since most reverse proxies don't
-  pass `CONNECT` through. To encrypt that hop, put a TCP-level TLS terminator in
-  front of llama-dash's port (for example a Traefik TCP router or HAProxy) and
-  use an `https://` proxy URL; curl and Claude Code support that.
+  Use `http://` in the proxy URL. llama-dash's port speaks plain HTTP, so an
+  `https://` URL fails before any tunnel opens. Your key crosses that hop
+  unencrypted, so keep it on a network you trust, or add TLS as described in
+  [Behind a reverse proxy](#behind-a-reverse-proxy).
 </Callout>
 
 ## Per-agent setup
@@ -168,6 +167,121 @@ NODE_USE_ENV_PROXY=1 node script.js
 </Tab>
 
 </Tabs>
+
+## Behind a reverse proxy
+
+Agents open each tunnel with an HTTP `CONNECT` request, which ordinary reverse proxies (nginx `http`, Caddy `reverse_proxy`, Traefik HTTP routers) don't forward. Keep serving the dashboard through your reverse proxy as usual, and add a separate port that forwards **raw TCP** to llama-dash's port.
+
+If that port also terminates TLS, agents can use an `https://` proxy URL and your key is encrypted on the way:
+
+```sh
+HTTPS_PROXY=https://agent:sk-your-key@llama-dash.example.com:3443
+```
+
+curl, git, Node and Claude Code support `https://` proxy URLs. For other tools, check, or forward the port without TLS and keep `http://`.
+
+<Tabs items={["nginx", "Traefik", "Caddy", "HAProxy"]}>
+
+<Tab value="nginx">
+
+A top-level `stream` block in `nginx.conf`, next to `http`, not inside it:
+
+```nginx
+stream {
+  server {
+    listen 3443 ssl;
+    ssl_certificate     /etc/ssl/llama-dash.crt;
+    ssl_certificate_key /etc/ssl/llama-dash.key;
+    proxy_pass llama-dash:3000;
+    proxy_timeout 15m;
+  }
+}
+```
+
+For plain `http://`, drop the `ssl` lines and `ssl` from `listen`.
+
+</Tab>
+
+<Tab value="Traefik">
+
+Add an entrypoint to the static config:
+
+```yaml
+entryPoints:
+  netproxy:
+    address: ":3443"
+```
+
+Then a TCP router in the dynamic config:
+
+```yaml
+tcp:
+  routers:
+    llama-dash-proxy:
+      entryPoints: [netproxy]
+      rule: "HostSNI(`llama-dash.example.com`)"
+      service: llama-dash-proxy
+      tls:
+        certResolver: letsencrypt
+  services:
+    llama-dash-proxy:
+      loadBalancer:
+        servers:
+          - address: "llama-dash:3000"
+```
+
+For plain `http://`, use ``rule: "HostSNI(`*`)"`` and remove `tls`.
+
+</Tab>
+
+<Tab value="Caddy">
+
+Needs a Caddy build with the [layer4](https://github.com/mholt/caddy-l4) plugin. In the global options block:
+
+```
+{
+  layer4 {
+    :3443 {
+      route {
+        tls
+        proxy llama-dash:3000
+      }
+    }
+  }
+}
+```
+
+`tls` uses the certificate Caddy already manages for your llama-dash site. For plain `http://`, remove it.
+
+</Tab>
+
+<Tab value="HAProxy">
+
+```
+frontend llama_dash_proxy
+  mode tcp
+  bind :3443 ssl crt /etc/haproxy/certs/llama-dash.pem
+  timeout client 15m
+  default_backend llama_dash
+
+backend llama_dash
+  mode tcp
+  timeout server 15m
+  server dash llama-dash:3000
+```
+
+For plain `http://`, remove `ssl crt …` from `bind`.
+
+</Tab>
+
+</Tabs>
+
+Then set **Proxy address** in [Settings](/docs/dashboard/settings) › **Network proxy** to the new port (for example `llama-dash.example.com:3443`), so the Network page shows the right snippet.
+
+A few things to know:
+
+- **Timeouts.** Keep the reverse proxy's idle timeout longer than llama-dash's (10 minutes by default), or it will cut quiet tunnels first.
+- **Client address.** Rows show the reverse proxy's address as the client, since raw TCP forwarding doesn't pass the agent's IP. The API key still identifies who opened each tunnel.
 
 ## Safety
 
