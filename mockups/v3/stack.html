@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>llama-dash · Stack</title>
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="assets/core.css" />
+    <link rel="stylesheet" href="assets/chapters.css" />
+    <link rel="stylesheet" href="assets/features.css" />
+    <link rel="stylesheet" href="stack.css" />
+    <script>
+      const theme = new URLSearchParams(location.search).get("theme");
+      document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
+    </script>
+  </head>
+  <body class="stack" id="top">
+    <nav class="wrap" aria-label="Main">
+      <a class="brand" href="#top" aria-label="llama-dash home"
+        ><span class="ld-logo" aria-hidden="true"
+          ><span>ld</span><span class="ld-caret"></span></span
+        ><span class="name">llama-dash</span></a
+      >
+      <a href="#features" class="hide">Features</a>
+      <a href="#tour" class="hide">Screenshots</a>
+      <a href="https://llama-dash.dev/docs/">Docs</a>
+      <a class="github" href="https://github.com/ndom91/llama-dash" aria-label="GitHub"
+        ><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M12 .7a11.6 11.6 0 0 0-3.66 22.61c.58.1.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.52-1.35-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.71 1.27 3.38.97.11-.75.41-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.31 1.2-3.12-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.82 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.79.12 3.08.75.81 1.19 1.85 1.19 3.12 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.07.79 2.16v3.17c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"
+          /></svg
+        ><span>GitHub</span
+        ><svg
+          aria-hidden="true"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <path d="M2 10H17M10 3l7 7-7 7" /></svg
+      ></a>
+      <button type="button" class="switch" aria-label="Switch to dark mode">
+        <svg
+          class="moon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M20.75 14.15A9.1 9.1 0 0 1 9.85 3.25a9 9 0 1 0 10.9 10.9Z" />
+        </svg>
+        <svg
+          class="sun"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />
+        </svg>
+      </button>
+    </nav>
+    <main class="wrap">
+      <section class="hero">
+        <div class="pitch">
+          <h1>Your local LLM<br />stack, in view<em>.</em></h1>
+          <p>
+            llama-dash is an open-source gateway and dashboard for llama-swap. Inspect inference and
+            network history, manage API keys and route requests.
+          </p>
+          <div class="row actions">
+            <a class="btn cta" href="#install"
+              >Get started
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+                <path d="M2 10H17M10 3l7 7-7 7" /></svg
+            ></a>
+            <a class="btn source" href="https://github.com/ndom91/llama-dash"
+              ><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M12 .7a11.6 11.6 0 0 0-3.66 22.61c.58.1.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.52-1.35-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.71 1.27 3.38.97.11-.75.41-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.31 1.2-3.12-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.82 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.79.12 3.08.75.81 1.19 1.85 1.19 3.12 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.07.79 2.16v3.17c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"
+                />
+              </svg>
+              View source</a
+            >
+          </div>
+        </div>
+        <figure>
+          <svg
+            id="machine"
+            role="img"
+            aria-label="Exploded view of the client, llama-dash gateway and llama-swap backend. Select a layer below to learn more."
+            viewBox="0 0 620 518"
+            fill="none"
+            stroke="var(--outline)"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+          >
+            <defs>
+              <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse">
+                <circle cx="3" cy="3" r=".85" stroke="none" fill="var(--dot)" />
+              </pattern>
+              <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse">
+                <path d="m-1 1 2-2M0 6 6 0M5 7l2-2" stroke="var(--dot)" stroke-width="1" />
+              </pattern>
+              <g id="bolt">
+                <circle r="3.5" fill="var(--surface)" />
+                <path d="m-1.6 1.6 3.2-3.2" stroke-width="1.1" />
+              </g>
+              <g id="socket">
+                <rect width="29" height="17" rx="1" fill="#121918" />
+                <path d="M4 5h21v6H4z" stroke="none" fill="#a6b0ae" />
+                <path d="M6 7h17" stroke="#151b1a" stroke-width="2" />
+              </g>
+              <g id="chip">
+                <rect width="72" height="65" rx="3" fill="#212625" />
+                <path d="M10 12h28M10 18h16" stroke="#e9f1ea" />
+                <circle cx="61" cy="54" r="2" fill="#fff" />
+              </g>
+            </defs>
+            <rect x="1" y="4" width="618" height="503" stroke="none" fill="url(#dots)" />
+            <path
+              d="M2 12h16M10 4v16M602 12h16M610 4v16M2 499h16M10 491v16M602 499h16M610 491v16"
+              stroke="var(--guide)"
+            />
+            <path d="M62 352 325 489 558 370 293 236Z" stroke="none" fill="url(#hatch)" />
+            <g id="layers"></g>
+          </svg>
+          <figcaption>
+            <fieldset aria-label="Explore a layer">
+              <button type="button" aria-pressed="false">Client</button>
+              <button type="button" aria-pressed="true">llama-dash</button>
+              <button type="button" aria-pressed="false">Backend</button>
+            </fieldset>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="explain" aria-live="polite">
+        <h2>The gateway</h2>
+        <p>
+          llama-dash checks API keys, applies routing rules and logs requests. The dashboard and
+          proxy share port 3000.
+        </p>
+        <a class="doclink" href="https://llama-dash.dev/docs/concepts/proxy"
+          ><span>Proxy docs</span
+          ><svg
+            aria-hidden="true"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <path d="M2 10H17M10 3l7 7-7 7" /></svg
+        ></a>
+      </section>
+      <section id="features" aria-label="Gateway features"></section>
+      <section class="chapter" id="tour" aria-label="Dashboard tour">
+        <div class="tour-heading">
+          <h2>Inside the dashboard<span>.</span></h2>
+          <fieldset class="views" aria-label="Dashboard screens">
+            <button type="button" data-label="Models" data-choice="models">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5" /></svg
+              >Models
+            </button>
+            <button type="button" data-label="Requests" data-choice="requests">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M2 7h19l-4-4M22 17H3l4 4" /></svg
+              >Requests
+            </button>
+            <button type="button" data-label="Sessions" data-choice="sessions">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4 4h16v13H9l-5 4zM8 9h8m-8 4h4" /></svg
+              >Sessions
+            </button>
+            <button type="button" data-label="System" data-choice="system">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M2 12h5l3-9 4 18 3-9h5" /></svg
+              >System
+            </button>
+          </fieldset>
+        </div>
+        <div class="preview">
+          <a
+            href="../../public/screenshots/dashboard_001.png"
+            target="_blank"
+            rel="noopener"
+            aria-label="Open full-size dashboard screenshot"
+            ><img src="../../public/screenshots/dashboard_001.png" alt="llama-dash · Models" /><span
+              ><svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M14 4h6v6m-10 10H4v-6m16-10-6 6M4 20l6-6" /></svg></span
+          ></a>
+        </div>
+        <div class="tour-info" aria-live="polite">
+          <h3 class="question">Which models are loaded?</h3>
+          <p class="answer"></p>
+          <a class="doclink screen-doc" href="https://llama-dash.dev/docs/dashboard/requests"
+            ><span>Requests docs</span
+            ><svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 12h18m-8-8 8 8-8 8" /></svg
+          ></a>
+        </div>
+      </section>
+      <section id="clients" class="chapter">
+        <div class="client-copy">
+          <svg
+            class="cable"
+            viewBox="0 0 360 112"
+            aria-hidden="true"
+            fill="none"
+            stroke="var(--outline)"
+            stroke-width="1.45"
+            stroke-linejoin="round"
+          >
+            <defs>
+              <g id="plug">
+                <path
+                  d="M0 50h20l8-10h39V28l12-5h34v10h24v46H66v-7H28l-8-10H0"
+                  fill="var(--surface)"
+                />
+                <path d="M0 50h20l8-10h37v32H28l-8-10H0" fill="var(--brand)" />
+                <path
+                  d="M28 40v32m6-32v32m6-32v32m6-32v32m6-32v32m6-32v32M66 33h47m-38 0v46m4-56v10M87 33v46m29-46v46"
+                />
+                <path d="M102 39h35v34h-35Z" fill="var(--side)" />
+                <path d="M102 43h28m-28 5h28m-28 5h28m-28 5h28m-28 5h28m-28 5h28" />
+                <path d="M13 53H0m0 7h13" stroke="#caffde" />
+              </g>
+            </defs>
+            <use href="#plug" />
+            <use href="#plug" transform="translate(360 0) scale(-1 1)" />
+            <path d="M152 56h56" stroke-dasharray="3 4" />
+            <path d="m200 51 8 5-8 5M160 51l-8 5 8 5" stroke="var(--mark)" />
+            <path d="M137 20V4m86 16V4M137 12h86" stroke="#888882" stroke-width="1" />
+            <rect x="155" y="4" width="50" height="16" stroke="none" fill="var(--paper)" />
+            <text
+              x="180"
+              y="16"
+              font-family="Mono"
+              font-size="12"
+              text-anchor="middle"
+              fill="var(--ink)"
+              stroke="none"
+            >
+              /v1
+            </text>
+          </svg>
+          <h2>Connect a client<span>.</span></h2>
+          <p>
+            Point your OpenAI or Anthropic client at llama-dash. Replace <code>my-model</code> with
+            your model ID and <code>sk-...</code> with a key from the dashboard.
+          </p>
+          <a class="doclink" href="https://llama-dash.dev/docs/clients/endpoints"
+            ><span>All client examples</span
+            ><svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 12h18m-8-8 8 8-8 8" /></svg
+          ></a>
+        </div>
+        <div class="snippet">
+          <div class="toolbar">
+            <fieldset aria-label="Client language">
+              <button type="button" data-choice="curl">curl</button>
+              <button type="button" data-choice="python">Python</button>
+              <button type="button" data-choice="typescript">TypeScript</button>
+            </fieldset>
+            <button data-copy="request" aria-label="Copy request" type="button">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="8" y="8" width="13" height="13" rx="2" />
+                <path d="M15 5V3H3v12h2" /></svg
+              ><span aria-live="polite">Copy</span>
+            </button>
+          </div>
+          <pre><code id="request"></code></pre>
+        </div>
+      </section>
+      <section id="install" class="chapter">
+        <div class="build-heading">
+          <div>
+            <h2>Run it locally<span>.</span></h2>
+            <p>
+              Docker Compose runs llama-dash and llama-swap together. Already have llama-swap? Use
+              the
+              <a href="https://llama-dash.dev/docs/getting-started/manual-setup">manual setup</a>.
+            </p>
+          </div>
+          <div>
+            <fieldset class="devices" aria-label="GPU vendor">
+              <button type="button" data-choice="nvidia">NVIDIA</button
+              ><button type="button" data-choice="amd">AMD</button>
+            </fieldset>
+            <p class="requirements" aria-live="polite"></p>
+          </div>
+        </div>
+        <ol class="build-list">
+          <li>
+            <div>
+              <h3><span>01</span> Clone</h3>
+              <p>
+                Clone the repository and copy the example files. You’ll need Git, Docker Compose and
+                a GGUF model.
+              </p>
+            </div>
+            <div class="shell">
+              <pre><code id="step-0"></code></pre>
+              <button type="button" data-copy="step-0" aria-label="Copy clone commands">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="8" y="8" width="13" height="13" rx="2" />
+                  <path d="M15 5V3H3v12h2" /></svg
+                ><span aria-live="polite">Copy</span>
+              </button>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3><span>02</span> Configure</h3>
+              <p>
+                Set <code>BETTER_AUTH_SECRET</code> in <code>.env</code> to the output below. Put
+                your GGUF in <code>./models/</code> and set its container path in
+                <a href="https://llama-dash.dev/docs/getting-started/quick-start"
+                  >config/config.yaml</a
+                >.
+              </p>
+            </div>
+            <div class="shell">
+              <pre><code id="step-1"></code></pre>
+              <button type="button" data-copy="step-1" aria-label="Copy configure commands">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="8" y="8" width="13" height="13" rx="2" />
+                  <path d="M15 5V3H3v12h2" /></svg
+                ><span aria-live="polite">Copy</span>
+              </button>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3><span>03</span> Start</h3>
+              <p>
+                Start both services. Once llama-swap is healthy, open
+                <a href="http://localhost:3000">localhost:3000</a>, create your user and load the
+                model.
+              </p>
+            </div>
+            <div class="shell">
+              <pre><code id="step-2"></code></pre>
+              <button type="button" data-copy="step-2" aria-label="Copy start commands">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="8" y="8" width="13" height="13" rx="2" />
+                  <path d="M15 5V3H3v12h2" /></svg
+                ><span aria-live="polite">Copy</span>
+              </button>
+            </div>
+          </li>
+        </ol>
+        <a class="doclink" href="https://llama-dash.dev/docs/getting-started/quick-start"
+          ><span>Full installation guide</span
+          ><svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 12h18m-8-8 8 8-8 8" /></svg
+        ></a>
+      </section>
+      <section class="project">
+        <div>
+          <h2>Open source<span>.</span></h2>
+          <p>
+            llama-dash is MIT licensed. Browse the code, report an issue or send a pull request.
+          </p>
+          <div class="project-links">
+            <a class="doclink" href="https://github.com/ndom91/llama-dash"
+              ><span>GitHub</span
+              ><svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 12h18m-8-8 8 8-8 8" /></svg></a
+            ><a class="doclink" href="https://llama-dash.dev/docs/reference/contributing"
+              ><span>Contribute</span
+              ><svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 12h18m-8-8 8 8-8 8" /></svg></a
+            ><a class="doclink" href="https://github.com/ndom91/llama-dash/issues"
+              ><span>Issues</span
+              ><svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 12h18m-8-8 8 8-8 8" /></svg
+            ></a>
+          </div>
+        </div>
+        <svg
+          viewBox="0 0 415 174"
+          class="rack"
+          aria-hidden="true"
+          stroke="var(--outline)"
+          fill="none"
+          stroke-width="1.6"
+          stroke-linejoin="round"
+        >
+          <defs>
+            <pattern id="rackvents" width="7" height="23" patternUnits="userSpaceOnUse" y="16">
+              <rect x="1" y="3" width="3" height="17" rx="1.5" stroke="none" fill="var(--ink)" />
+            </pattern>
+          </defs>
+          <path d="M4 28h406M4 76h406M4 124h406" stroke-dasharray="3 5" stroke="#888884" />
+          <g id="rackbody">
+            <rect x="43" y="5" width="330" height="45" fill="var(--paper)" />
+            <rect x="54" y="8" width="308" height="39" fill="var(--surface)" />
+            <rect x="165" y="16" width="181" height="23" fill="url(#rackvents)" stroke="none" />
+            <circle cx="72" cy="27" r="4" fill="var(--brand)" />
+            <circle cx="87" cy="27" r="4" />
+            <path d="M105 23h39v8h-39zM48 13v5m0 20v5m320-30v5m0 20v5" />
+          </g>
+          <use href="#rackbody" y="48" />
+          <use href="#rackbody" y="96" />
+          <rect x="54" y="56" width="308" height="39" fill="var(--brand)" />
+          <rect x="66" y="63" width="71" height="25" fill="#161715" />
+          <text
+            x="101"
+            y="80"
+            text-anchor="middle"
+            font-family="Mono"
+            font-size="14"
+            stroke="none"
+            fill="white"
+          >
+            :3000
+          </text>
+          <rect x="165" y="62" width="181" height="23" fill="url(#rackvents)" stroke="none" />
+          <rect x="4" y="69" width="14" height="14" fill="var(--brand)" />
+          <rect x="397" y="69" width="14" height="14" fill="var(--brand)" />
+        </svg>
+      </section>
+    </main>
+    <footer class="wrap">
+      <a href="#top" aria-label="llama-dash home"
+        ><span class="ld-logo" aria-hidden="true"
+          ><span>ld</span><span class="ld-caret"></span></span></a
+      ><a href="#top">Back to top</a><a href="https://llama-dash.dev/docs/">Docs</a
+      ><a href="https://github.com/ndom91/llama-dash/releases">Releases</a
+      ><a href="https://github.com/ndom91/llama-dash/blob/main/LICENSE">MIT License</a>
+    </footer>
+    <script src="assets/features.js"></script>
+    <script src="assets/examples.js"></script>
+    <script src="stack.js"></script>
+  </body>
+</html>

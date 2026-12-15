@@ -1,0 +1,114 @@
+@font-face {
+  font-family: Geist;
+  src: url(geist.woff2);
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Mono;
+  src: url(../../../public/fonts/geistmono-variable.woff2);
+  font-weight: 100 900;
+  font-display: swap;
+}
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p,
+pre,
+figure {
+  margin: 0;
+}
+body,
+button,
+select {
+  font:
+    16px / 1.5 Geist,
+    sans-serif;
+}
+a,
+button,
+select {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+a {
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+button,
+select {
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+img {
+  display: block;
+  max-width: 100%;
+}
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+code,
+pre {
+  font-family: Mono, monospace;
+}
+nav,
+nav a,
+.row,
+.btn,
+footer {
+  display: flex;
+  align-items: center;
+}
+nav a,
+.btn {
+  gap: 9px;
+}
+nav a:first-child,
+footer > *:first-child {
+  margin-right: auto;
+}
+.btn {
+  justify-content: center;
+  white-space: nowrap;
+  line-height: 1;
+  font-weight: 550;
+}
+.btn:hover {
+  text-decoration: none;
+}
+footer {
+  gap: 22px;
+  flex-wrap: wrap;
+  font:
+    13px Mono,
+    monospace;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0s;
+  }
+}
