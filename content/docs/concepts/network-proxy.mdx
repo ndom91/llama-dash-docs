@@ -59,7 +59,15 @@ export HTTPS_PROXY=http://agent:sk-your-key@localhost:3000
 export NO_PROXY=localhost,127.0.0.1
 ```
 
-The username can be anything; the password is your key. `NO_PROXY` keeps the agent's own calls to llama-dash direct. If llama-dash runs on another machine, use its address instead of `localhost`. The Network page shows this snippet filled in for you.
+The username can be anything; the password is your key. `NO_PROXY` keeps the agent's own calls to llama-dash direct.
+
+Use llama-dash's own port (the `PORT` it listens on, default `3000`), not a reverse-proxy URL. Reverse proxies don't pass `CONNECT` through. If llama-dash runs on another machine, use its address instead of `localhost`.
+
+`http://` is correct here and normal for a proxy: the agent's own HTTPS still runs encrypted inside the tunnel.
+
+The Network page shows the right address with your snippet filled in. If Docker maps the port to something else, set **Proxy address** in [Settings](/docs/dashboard/settings) › **Network proxy**.
+
+For setting this per agent, see [Per-agent setup](#per-agent-setup).
 
 </Step>
 
@@ -80,12 +88,68 @@ The connection appears on the Network page a moment after it closes.
 <Callout type="warn">
   The proxy hop is plain `http://`, so keep it on a network you trust. Agents
   need to reach llama-dash's port directly, since most reverse proxies don't
-  pass `CONNECT` through.
+  pass `CONNECT` through. To encrypt that hop, put a TCP-level TLS terminator in
+  front of llama-dash's port (for example a Traefik TCP router or HAProxy) and
+  use an `https://` proxy URL; curl and Claude Code support that.
 </Callout>
 
-## Client notes
+## Per-agent setup
 
-<Tabs items={["curl & git", "Node", "Coding agents"]}>
+Set the proxy per agent rather than exporting it globally from your shell profile.
+
+### Claude Code
+
+Add an `env` block to `~/.claude/settings.json`. Keep it in your user settings, not a committed project file, since it contains your key:
+
+```json
+{
+  "env": {
+    "HTTPS_PROXY": "http://agent:sk-your-key@localhost:3000",
+    "NO_PROXY": "localhost,127.0.0.1"
+  }
+}
+```
+
+Commands Claude Code runs (git, curl, npm) inherit these. If `ANTHROPIC_BASE_URL` points at llama-dash, make sure llama-dash's host is in `NO_PROXY`. Check the **Proxy** row in `/status`. See Claude Code's [network configuration](https://code.claude.com/docs/en/network-config) docs.
+
+### Codex
+
+Codex has no proxy setting in `config.toml`. For Codex itself, `~/.codex/.env` is loaded at startup (this works, but isn't officially documented):
+
+```sh
+HTTPS_PROXY=http://agent:sk-your-key@localhost:3000
+NO_PROXY=localhost,127.0.0.1
+```
+
+For the commands it runs, add this to `~/.codex/config.toml`:
+
+```toml
+[shell_environment_policy]
+set = { HTTPS_PROXY = "http://agent:sk-your-key@localhost:3000", NO_PROXY = "localhost,127.0.0.1" }
+```
+
+Some Codex versions have had trouble with credentials in the proxy URL, so check that its connections show up on the Network page.
+
+### opencode
+
+opencode has no config-file setting for a proxy. Scope it to opencode with a shell alias, which only applies to that command:
+
+```sh
+alias opencode='HTTPS_PROXY=http://agent:sk-your-key@localhost:3000 NO_PROXY=localhost,127.0.0.1 command opencode'
+```
+
+If you run opencode's background service, set it there instead, then restart the service:
+
+```sh
+opencode service set env HTTPS_PROXY 'http://agent:sk-your-key@localhost:3000'
+opencode service start
+```
+
+### Other tools
+
+The same alias pattern works for anything that reads `HTTPS_PROXY`.
+
+<Tabs items={["curl & git", "Node"]}>
 
 <Tab value="curl & git">
 
@@ -100,18 +164,6 @@ Node ignores `HTTPS_PROXY` unless you also set `NODE_USE_ENV_PROXY=1`:
 ```sh
 NODE_USE_ENV_PROXY=1 node script.js
 ```
-
-</Tab>
-
-<Tab value="Coding agents">
-
-Start Claude Code, Codex, or opencode with the variables set, and the tools they run inherit them:
-
-```sh
-HTTPS_PROXY=http://agent:sk-your-key@localhost:3000 NO_PROXY=localhost,127.0.0.1 claude
-```
-
-Check that their connections appear on the Network page before relying on it.
 
 </Tab>
 
