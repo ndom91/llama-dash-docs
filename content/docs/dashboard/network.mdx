@@ -1,56 +1,34 @@
 ---
 title: Network
-description: Every HTTPS tunnel your agents opened through the network proxy.
+description: Every HTTPS connection your agents opened through the network proxy.
 ---
 
-The Network page lists the tunnels logged by the [agent network proxy](/docs/concepts/network-proxy): one row per `CONNECT`, with the destination, API key, outcome, timing, and bytes. Open it from the sidebar or with `g` `w`.
+The Network page lists the connections logged by the [agent network proxy](/docs/concepts/network-proxy). Open it from the sidebar or press `g` `w`.
 
-## Before the first tunnel
+## Getting started
 
-- **Proxy off** - the page explains what the proxy logs, offers an **Enable network proxy** switch, and shows the agent environment snippet and current defaults.
-- **Waiting** - the proxy is on but nothing has been logged yet. The page shows the snippet with your host and port, plus a `curl -x` command to test it.
+If the proxy is off, the page offers a switch to turn it on and the environment variables to give your agent. Once it's on, the page waits for the first connection and shows a `curl` command to test with.
 
-The header pill shows whether the proxy is on and its port. Select it to open [Settings](/docs/dashboard/settings) › **Network proxy**.
+The pill in the header shows whether the proxy is on. Click it to jump to [Settings](/docs/dashboard/settings).
 
-## Filters
+## Filtering
 
-The header time-range picker uses the same presets and custom ranges as [Requests](/docs/dashboard/requests). The filter bar then narrows the page by:
-
-- Host, as a substring search.
-- Outcome, API key (including rows with no key), and port. Each is a multi-select with per-option counts.
-
-Filters are stored in the URL, so a filtered view can be shared.
+Pick a time range in the header, then narrow by host, outcome, API key, or port. Filters live in the URL, so you can share a view.
 
 ## Stats and chart
 
-The stats strip shows, for the current filters:
+The stats strip shows total tunnels, how many were denied or failed, bytes down and up, and how many are open right now.
 
-- **Tunnels** - total rows.
-- **Denied / failed** - every outcome except `ok` and `idle_timeout`.
-- **Down** and **Up** - bytes relayed in each direction.
-- **Open now** - tunnels that are currently open and not yet logged.
-
-The histogram stacks tunnels by tone: ok, warning (`auth_failed` and `idle_timeout`), and error. Click or drag across buckets to select time intervals, as on Requests. The selection filters the stats and table; the chart itself keeps showing every bucket.
+The chart stacks connections by outcome. Drag across it to focus the table on a time window.
 
 ## Table
 
-The table shows time, key, target, outcome, status code, duration, bytes down, bytes up, and connect time. It loads more rows as you scroll and picks up new tunnels as they close.
+Each row shows when the connection happened, which key opened it, where it went, how it ended, and how much data moved. New connections appear as they close.
 
-Keyboard shortcuts:
+Use `j` and `k` to move, `Enter` to open a row, and `Esc` to close it.
 
-- `j` or `ArrowDown` selects the next row.
-- `k` or `ArrowUp` selects the previous row.
-- `Enter` opens the selected row.
-- `Escape` closes the drawer.
+## Details
 
-## Detail drawer
+Opening a row shows a side panel with timing, bytes, and connection details. If something went wrong, a **Why** box explains it in plain language, like which allowed ports were missing or why an address counts as private, and links to the fix.
 
-Selecting a row opens a drawer beside the table. Its row ID is stored in `?net=`, so the link opens the same connection. On narrow screens the drawer is full-screen.
-
-The drawer shows:
-
-- **Timing** and **Bytes** for tunnels that opened.
-- **Why** - a plain-language explanation for any outcome other than `ok`. For example, it names the private range a denied address falls in, or the allowed ports a blocked port is missing from, and links to the setting or API keys page to fix it.
-- **Details** - key, client address, user agent, resolved IP, and row ID.
-- Actions to filter by this host, this key (or this client for rows without a key), and to copy the ID.
-- Up to six related rows from the last hour: the same host for normal tunnels, the same key's denials for denied rows, or the same client for rejected keys.
+From there you can filter by the same host or key, copy the ID, or browse related connections. The link in the address bar opens the same connection again.

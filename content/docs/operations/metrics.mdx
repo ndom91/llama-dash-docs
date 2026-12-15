@@ -41,10 +41,10 @@ Backend metrics:
 - `llama_dash_upstream_latency_seconds`
 - `llama_dash_models_running`
 
-Network proxy metrics, counted since process start (see [Agent network proxy](/docs/concepts/network-proxy)):
+[Network proxy](/docs/concepts/network-proxy) metrics, counted since startup:
 
-- `llama_dash_network_tunnels_total` — `CONNECT` attempts, labeled by `outcome`. Includes credential-less `407` challenges as `auth_failed`, which are not logged.
-- `llama_dash_network_bytes_total` — bytes relayed, labeled by `direction` (`up` or `down`)
+- `llama_dash_network_tunnels_total` — connection attempts by `outcome`, including unlogged `407` challenges
+- `llama_dash_network_bytes_total` — bytes relayed by `direction`
 - `llama_dash_network_tunnels_open`
 - `llama_dash_network_log_queue_depth`
 - `llama_dash_network_log_queue_dropped_total`

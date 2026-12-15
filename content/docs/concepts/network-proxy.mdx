@@ -1,179 +1,144 @@
 ---
 title: Agent network proxy
-description: Log every HTTPS connection an agent opens, without decrypting it.
+description: See every HTTPS connection your agents open, without decrypting it.
 ---
 
-llama-dash already logs an agent's inference traffic. The agent network proxy covers everything else it reaches over the network: `curl`, `git`, package installs, web fetches, and telemetry. Agents point `HTTPS_PROXY` at llama-dash, and each tunnel is logged as one row on the [Network](/docs/dashboard/network) page.
+llama-dash already logs your agents' inference calls. The network proxy covers the rest: `git` clones, package installs, web fetches, telemetry. Point an agent's `HTTPS_PROXY` at llama-dash and every connection shows up on the [Network](/docs/dashboard/network) page.
 
-It is a standard HTTP `CONNECT` forward proxy on the same port as the dashboard. Tunnels are opaque bytes and are never decrypted.
+It's a standard `CONNECT` proxy on the dashboard's port. Traffic is passed through as-is and never decrypted.
 
-## What is logged
+## What you see
 
-One row per tunnel, written when the tunnel closes:
+One row per connection, written when it closes:
 
-- Start time and total duration.
-- API key and client address. The client address is the socket peer, not `X-Forwarded-For`.
-- User agent of the `CONNECT` request.
-- Target host and port, and the IP address it resolved to.
-- Outcome and status code.
-- Bytes sent up and down.
-- Time to connect to the upstream.
-- An error message when the tunnel failed.
+- When it started and how long it lasted
+- Which API key and client opened it
+- Where it went: host, port, and resolved IP
+- How it ended, plus bytes up and down and time to connect
 
-URL paths, HTTP methods, response status codes, headers, and bodies are not visible. They travel inside the encrypted tunnel.
+Paths, headers, and bodies stay inside the encrypted tunnel, so llama-dash never sees them.
 
 ### Outcomes
 
 | Outcome | Meaning |
 |---|---|
-| `ok` | The tunnel opened and closed normally. |
-| `idle_timeout` | The tunnel was closed after no traffic in either direction for the idle timeout. Normal for keep-alive connections. |
-| `auth_failed` | The `Proxy-Authorization` key was wrong, revoked, or malformed. |
-| `denied` | The proxy was off, the port isn't allowed, the destination is private, the target was invalid, or the tunnel limit was reached. |
-| `dns_failed` | The host didn't resolve from the llama-dash host. |
-| `connect_failed` | The upstream refused the connection or didn't accept it within 10 seconds. |
-| `error` | The tunnel ended with a proxy error, such as the client disconnecting before the upstream connected. |
+| `ok` | Opened and closed normally. |
+| `idle_timeout` | Closed after sitting idle. Normal for keep-alive connections. |
+| `auth_failed` | The API key was wrong, revoked, or malformed. |
+| `denied` | Blocked by a rule: proxy off, port not allowed, private destination, or too many open tunnels. |
+| `dns_failed` | The host didn't resolve. |
+| `connect_failed` | The destination refused or didn't answer within 10 seconds. |
+| `error` | Something else went wrong, like the client leaving early. |
 
-## Enable it
-
-The proxy is off by default. While it is off, `CONNECT` requests get `403`.
+## Set it up
 
 <Steps>
 
 <Step>
 
-### Turn the proxy on
+### Turn it on
 
-Open **Network** and switch on **Enable network proxy**, or use [Settings](/docs/dashboard/settings) › **Network proxy**.
-
-</Step>
-
-<Step>
-
-### Create an API key
-
-Create a key under [API keys](/docs/access-policy/api-keys) for the agent. A valid key is always required, even if no other keys exist.
+The proxy is off by default. Open **Network** and flip the switch, or go to [Settings](/docs/dashboard/settings) › **Network proxy**.
 
 </Step>
 
 <Step>
 
-### Point the agent at llama-dash
+### Create a key
 
-Set these variables in the agent's environment:
+Make an [API key](/docs/access-policy/api-keys) for the agent. The proxy always needs one.
+
+</Step>
+
+<Step>
+
+### Point the agent at it
 
 ```sh
-HTTPS_PROXY=http://agent:sk-your-key@<llama-dash-host>:3000
-NO_PROXY=<llama-dash-host>,localhost,127.0.0.1
+export HTTPS_PROXY=http://agent:sk-your-key@localhost:3000
+export NO_PROXY=localhost,127.0.0.1
 ```
 
-The username is ignored and the password is the llama-dash API key. `NO_PROXY` keeps the agent's own calls to llama-dash, such as inference requests, off the tunnel. The Network page shows this snippet with your host and port filled in.
+The username can be anything; the password is your key. `NO_PROXY` keeps the agent's own calls to llama-dash direct. If llama-dash runs on another machine, use its address instead of `localhost`. The Network page shows this snippet filled in for you.
 
 </Step>
 
 <Step>
 
-### Test it
+### Try it
 
 ```sh
-curl -x http://agent:sk-your-key@<llama-dash-host>:3000 https://example.com -o /dev/null
+curl https://example.com -o /dev/null
 ```
 
-The connection appears on the Network page once the tunnel closes.
+The connection appears on the Network page a moment after it closes.
 
 </Step>
 
 </Steps>
 
 <Callout type="warn">
-  The proxy URL is plain `http://`, so the API key crosses that hop as a
-  base64 `Basic` credential. Agents must also reach llama-dash's port directly:
-  reverse proxies don't forward `CONNECT`, so an agent behind one is not
-  supported.
+  The proxy hop is plain `http://`, so keep it on a network you trust. Agents
+  need to reach llama-dash's port directly, since most reverse proxies don't
+  pass `CONNECT` through.
 </Callout>
 
-## Configure clients
-
-Clients send the key as `Proxy-Authorization: Basic …`, built from the userinfo in the proxy URL. `Proxy-Authorization: Bearer sk-…` also works for clients that let you set the header directly.
+## Client notes
 
 <Tabs items={["curl & git", "Node", "Coding agents"]}>
 
 <Tab value="curl & git">
 
-curl and git over HTTPS read `HTTPS_PROXY` from the environment:
-
-```sh
-export HTTPS_PROXY=http://agent:sk-your-key@<llama-dash-host>:3000
-export NO_PROXY=<llama-dash-host>,localhost,127.0.0.1
-
-curl https://example.com
-git clone https://github.com/owner/repo.git
-```
-
-git first sends a `CONNECT` without credentials and retries after the `407` challenge. Only the authenticated retry is logged.
-
-Git remotes that use SSH bypass the proxy. That includes a gitconfig rewrite such as `url."git@github.com:".insteadOf https://github.com/`, which turns HTTPS clones into SSH.
+Both pick up `HTTPS_PROXY` on their own. git only goes through the proxy for HTTPS remotes. SSH remotes, including a gitconfig that rewrites `https://github.com/` to SSH, connect directly.
 
 </Tab>
 
 <Tab value="Node">
 
-Plain Node ignores `HTTPS_PROXY` unless `NODE_USE_ENV_PROXY=1` is set. With it, `fetch` uses the proxy:
+Node ignores `HTTPS_PROXY` unless you also set `NODE_USE_ENV_PROXY=1`:
 
 ```sh
-HTTPS_PROXY=http://agent:sk-your-key@<llama-dash-host>:3000 \
-NO_PROXY=<llama-dash-host>,localhost,127.0.0.1 \
-NODE_USE_ENV_PROXY=1 \
-node script.js
+NODE_USE_ENV_PROXY=1 node script.js
 ```
 
 </Tab>
 
 <Tab value="Coding agents">
 
-Claude Code, Codex, and opencode read proxy environment variables themselves. Start them with the same variables:
+Start Claude Code, Codex, or opencode with the variables set, and the tools they run inherit them:
 
 ```sh
-HTTPS_PROXY=http://agent:sk-your-key@<llama-dash-host>:3000 \
-NO_PROXY=<llama-dash-host>,localhost,127.0.0.1 \
-claude
+HTTPS_PROXY=http://agent:sk-your-key@localhost:3000 NO_PROXY=localhost,127.0.0.1 claude
 ```
 
-Tools these agents run, such as `curl` and `git`, inherit the variables.
-
-<Callout type="info">
-  These agents have not all been verified with credentials in the proxy URL.
-  Check that their tunnels appear on the Network page before relying on it.
-</Callout>
+Check that their connections appear on the Network page before relying on it.
 
 </Tab>
 
 </Tabs>
 
-## Security model
+## Safety
 
-- **Key required.** Every tunnel needs a valid llama-dash API key. A `CONNECT` with no credentials gets a `407` challenge. These challenges are counted in [metrics](/docs/operations/metrics) as `auth_failed` but aren't logged, because clients like git send one before every authenticated retry. Wrong, revoked, or malformed keys are logged.
-- **Allowed ports.** Only ports in the allow-list are tunnelled. The default is `443`.
-- **Private destinations refused.** The host is resolved once. If any answer is private, loopback, link-local (including cloud metadata), CGNAT, IPv6 ULA, multicast, or reserved, the whole host is refused. The connection uses only the vetted addresses, so a second DNS answer can't swap in a private one. Turn on **Private destinations** only if agents need to reach the LAN.
-- **Idle timeout.** Tunnels with no traffic in either direction are closed after the idle timeout.
-- **Tunnel limit.** At most 512 tunnels are open at once. Further `CONNECT` requests get `503` until some close.
+- **A key is always required.** Requests without one get a `407` challenge. Those aren't logged, since clients like git send one before every real attempt, but they're counted in [metrics](/docs/operations/metrics).
+- **Only allowed ports.** Port `443` by default.
+- **No private destinations.** Hosts that resolve to loopback, LAN, link-local (including cloud metadata), or other internal ranges are refused, unless you turn on **Private destinations**.
+- **Idle tunnels close** after the idle timeout.
+- **At most 512 open tunnels.** Extra requests get `503` until some close.
 
 ## Settings
 
-Edit these in [Settings](/docs/dashboard/settings) › **Network proxy** or through `/api/settings/network-proxy`:
+| Setting | Default |
+|---|---|
+| Network proxy | Off |
+| Private destinations | Off |
+| Allowed ports | `443` |
+| Idle timeout | 10 minutes |
+| Retention | 14 days |
 
-| Setting | Default | Notes |
-|---|---:|---|
-| Network proxy (`enabled`) | Off | `CONNECT` gets `403` while off. |
-| Private destinations (`allowPrivateDestinations`) | Off | Allows loopback, LAN, link-local, and CGNAT targets. |
-| Allowed ports (`allowedPorts`) | `443` | Up to 64 ports. |
-| Idle timeout (`idleTimeoutSeconds`) | 600 seconds | 10 seconds to 24 hours. |
-| Retention (`retentionDays`) | 14 days | Rows are pruned by the hourly [retention](/docs/operations/retention) job. |
+All of these live in [Settings](/docs/dashboard/settings) › **Network proxy**.
 
 ## Limits
 
-- **`HTTPS_PROXY` is voluntary.** Processes that ignore it, or use SSH, connect directly and aren't logged. Guaranteed coverage needs network enforcement, such as a container whose only egress is llama-dash.
-- **HTTPS only.** Plain-HTTP `HTTP_PROXY` requests are not supported.
-- **Metadata only.** Only the destination, timing, and byte counts are visible.
-- **Rows appear on close.** Tunnels that are still open are counted on the Network page but have no row yet. On shutdown, open tunnels are cut and logged.
-- **Bounded log queue.** Rows are written through a queue of 1,000. If it fills, rows are dropped rather than blocking traffic. Watch `llama_dash_network_log_queue_dropped_total`.
+- **It's opt-in per process.** Anything that ignores `HTTPS_PROXY` or uses SSH isn't logged. To guarantee coverage, run the agent somewhere its only way out is llama-dash.
+- **HTTPS only.** Plain-HTTP proxying isn't supported.
+- **Rows appear on close.** Open tunnels are counted but don't have a row yet.

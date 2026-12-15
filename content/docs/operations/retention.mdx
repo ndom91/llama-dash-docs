@@ -34,7 +34,7 @@ Request-log maintenance starts 60 seconds after process boot, then runs hourly. 
 - Deletes old successful MCP relay rows.
 - Deletes old failed MCP relay rows.
 - Clears request headers, request bodies, response headers, and response bodies from rows older than the body-retention window.
-- Deletes network proxy connection rows older than their retention, set in Settings › **Network proxy**.
+- Deletes network proxy rows past their retention.
 - Evicts matching entries from the in-memory recent-body cache.
 
 ## Manual maintenance
