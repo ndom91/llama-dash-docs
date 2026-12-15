@@ -183,18 +183,28 @@
   }
   .toolbar {
     border-bottom: 1px solid var(--divider);
-    gap: 22px;
-  }
-  .toolbar {
+    gap: clamp(14px, 1.3vw, 22px);
     padding: 0 22px;
     background: var(--tab);
     justify-content: space-between;
   }
+  .client-options {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: inherit;
+  }
   .toolbar fieldset {
-    gap: 22px;
+    flex: none;
+    gap: inherit;
   }
   .toolbar [data-choice] {
     min-height: 54px;
+    white-space: nowrap;
+  }
+  .toolbar [data-copy] {
+    flex: none;
+    min-width: calc(6ch + 23px);
+    justify-content: flex-end;
   }
   button[data-copy] {
     color: var(--secondary);
@@ -381,9 +391,6 @@
     .tour-info {
       gap: 24px;
     }
-    .toolbar fieldset {
-      gap: 16px;
-    }
     .chapter .toolbar button {
       font-size: 13px;
     }
@@ -476,8 +483,8 @@
       padding: 0 12px;
       gap: 8px;
     }
-    .toolbar fieldset {
-      gap: 14px;
+    .client-options {
+      column-gap: 14px;
     }
     .toolbar [data-choice] {
       min-height: 46px;
@@ -507,8 +514,8 @@
     }
   }
   @media (max-width: 375px) {
-    .toolbar fieldset {
-      gap: 10px;
+    .client-options {
+      column-gap: 10px;
     }
     .chapter .views button,
     .chapter .toolbar button {
@@ -519,6 +526,9 @@
     }
     .chapter button[data-copy] {
       gap: 3px;
+    }
+    .toolbar [data-copy] {
+      min-width: 6ch;
     }
     .toolbar [data-copy] svg {
       display: none;

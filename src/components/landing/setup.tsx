@@ -4,9 +4,11 @@ import { githubUrl } from "@/components/github";
 import { Cable } from "./illustrations";
 import { DocsLink } from "./links";
 
+const exampleOrigin = "https://llama-dash.example.com";
+
 const clients = {
   curl: [
-    "curl http://localhost:3000/v1/chat/completions \\",
+    `curl ${exampleOrigin}/v1/chat/completions \\`,
     '  -H "Authorization: Bearer sk-..." \\',
     '  -H "Content-Type: application/json" \\',
     "  -d '{",
@@ -19,7 +21,7 @@ const clients = {
   python: `from openai import OpenAI
 
 client = OpenAI(
-    base_url="http://localhost:3000/v1",
+    base_url="${exampleOrigin}/v1",
     api_key="sk-...",
 )
 reply = client.chat.completions.create(
@@ -30,7 +32,7 @@ print(reply.choices[0].message.content)`,
   typescript: `import OpenAI from "openai";
 
 const client = new OpenAI({
-  baseURL: "http://localhost:3000/v1",
+  baseURL: "${exampleOrigin}/v1",
   apiKey: "sk-...",
 });
 const reply = await client.chat.completions.create({
@@ -38,6 +40,21 @@ const reply = await client.chat.completions.create({
   messages: [{ role: "user", content: "Hello!" }],
 });
 console.log(reply.choices[0].message.content);`,
+  "claude-code": `{
+  "env": {
+    "ANTHROPIC_BASE_URL": "${exampleOrigin}",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1"
+  }
+}`,
+  opencode: `{
+  "provider": {
+    "openai": {
+      "options": {
+        "baseURL": "${exampleOrigin}/v1"
+      }
+    }
+  }
+}`,
 };
 
 function CopyButton({ text, label }: { text: string; label: string }) {
@@ -94,15 +111,67 @@ function Code({ text }: { text: string }) {
   );
 }
 
-const languages = [
-  { id: "curl", label: "curl" },
-  { id: "python", label: "Python" },
-  { id: "typescript", label: "TypeScript" },
+const clientGroups = [
+  {
+    label: "API examples",
+    options: [
+      { id: "curl", label: "curl" },
+      { id: "python", label: "Python" },
+      { id: "typescript", label: "TypeScript" },
+    ],
+  },
+  {
+    label: "Coding agents",
+    options: [
+      { id: "claude-code", label: "Claude Code" },
+      { id: "opencode", label: "OpenCode" },
+    ],
+  },
 ] as const;
 
+function ClientInstructions({ client }: { client: keyof typeof clients }) {
+  switch (client) {
+    case "claude-code":
+      return (
+        <>
+          <p>
+            Merge these settings into <code>~/.claude/settings.json</code>. For
+            a Claude subscription, leave <code>ANTHROPIC_AUTH_TOKEN</code> unset
+            and add an Anthropic passthrough rule in llama-dash.
+          </p>
+          <DocsLink path="clients/claude-code">Claude Code setup</DocsLink>
+        </>
+      );
+    case "opencode":
+      return (
+        <>
+          <p>
+            Connect OpenCode to your ChatGPT subscription. Merge this config
+            into <code>~/.config/opencode/opencode.jsonc</code>, add a
+            passthrough rule for your models and restart OpenCode.
+          </p>
+          <DocsLink path="clients/opencode">OpenCode setup</DocsLink>
+        </>
+      );
+    default:
+      return (
+        <>
+          <p>
+            Use your llama-dash URL in place of{" "}
+            <code>llama-dash.example.com</code>. Replace <code>my-model</code>{" "}
+            with your model ID and <code>sk-...</code> with a key from the
+            dashboard.
+          </p>
+          <DocsLink path="clients/endpoints">All client examples</DocsLink>
+        </>
+      );
+  }
+}
+
 export function Clients() {
-  const [language, setLanguage] = useState<keyof typeof clients>("curl");
-  const text = clients[language];
+  const [client, setClient] = useState<keyof typeof clients>("curl");
+  const text = clients[client];
+  const isConfig = client === "claude-code" || client === "opencode";
   return (
     <section className="chapter" id="clients">
       <div className="client-copy">
@@ -110,29 +179,34 @@ export function Clients() {
         <h2>
           Connect a client<span>.</span>
         </h2>
-        <p>
-          Point your OpenAI or Anthropic client at llama-dash. Replace{" "}
-          <code>my-model</code> with your model ID and <code>sk-...</code> with
-          a key from the dashboard.
-        </p>
-        <DocsLink path="clients/endpoints">All client examples</DocsLink>
+        <div aria-live="polite">
+          <ClientInstructions client={client} />
+        </div>
       </div>
       <div className="snippet">
         <div className="toolbar">
-          <fieldset aria-label="Client language">
-            {languages.map(({ id: key, label }) => (
-              <button
-                key={key}
-                type="button"
-                data-choice={key}
-                aria-pressed={key === language}
-                onClick={() => setLanguage(key)}
-              >
-                {label}
-              </button>
+          <div className="client-options">
+            {clientGroups.map((group) => (
+              <fieldset key={group.label} aria-label={group.label}>
+                {group.options.map(({ id, label }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    data-choice={id}
+                    aria-pressed={id === client}
+                    onClick={() => setClient(id)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </fieldset>
             ))}
-          </fieldset>
-          <CopyButton key={language} text={text} label="request" />
+          </div>
+          <CopyButton
+            key={client}
+            text={text}
+            label={isConfig ? "configuration" : "request"}
+          />
         </div>
         <Code text={text} />
       </div>
