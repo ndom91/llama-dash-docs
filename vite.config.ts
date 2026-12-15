@@ -33,6 +33,11 @@ export default defineConfig({
         },
       },
 
+      prerender: {
+        // The dashboard tour links directly to PNGs. Crawling them as pages
+        // rewrites the copied binary files as UTF-8 text.
+        filter: ({ path }) => !path.startsWith("/screenshots/"),
+      },
       pages: [
         {
           path: "/",

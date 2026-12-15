@@ -1,0 +1,537 @@
+.ld-root {
+  /* Shared reading sizes and controls */
+  .chapter,
+  .project {
+    padding: clamp(74px, 7vw, 118px) 0;
+  }
+  .chapter + .chapter,
+  .project {
+    border-top: 1px solid var(--divider);
+  }
+  .chapter h2,
+  .project h2 {
+    font-size: clamp(40px, 4.1vw, 72px);
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    font-weight: 540;
+    text-wrap: balance;
+  }
+  :where(.chapter, .project) h2 span {
+    color: var(--green);
+  }
+  .chapter p,
+  .project p {
+    color: var(--secondary);
+    font-size: clamp(17px, 1.3vw, 21px);
+    line-height: 1.55;
+    letter-spacing: -0.012em;
+    max-width: 43ch;
+    margin: 22px 0 24px;
+    text-wrap: pretty;
+  }
+  .chapter :where(p) a {
+    color: var(--mark);
+    font-weight: 550;
+  }
+  .chapter :where(p) a:hover {
+    color: var(--action);
+  }
+  .chapter p code {
+    font-size: 0.87em;
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+  .chapter :is(button, a),
+  .project a {
+    transition:
+      color var(--motion, 0.16s),
+      background-color var(--motion, 0.16s);
+  }
+  .doclink,
+  .views,
+  .views button,
+  .toolbar,
+  .toolbar fieldset,
+  .devices,
+  .project-links,
+  button[data-copy] {
+    display: flex;
+    align-items: center;
+  }
+  .doclink {
+    color: var(--action);
+    gap: 10px;
+    font: 500 14px var(--mono);
+    width: fit-content;
+  }
+  .doclink svg {
+    width: 17px;
+  }
+  .chapter button {
+    font: 500 14px var(--mono);
+  }
+  .chapter [data-choice] {
+    color: var(--secondary);
+    min-height: 44px;
+  }
+  .chapter [data-choice]:hover {
+    color: var(--mark);
+  }
+  .chapter [aria-pressed="true"] {
+    color: var(--action);
+  }
+  .toolbar [aria-pressed="true"] {
+    box-shadow: inset 0 -3px var(--green);
+  }
+  .chapter [data-choice]:focus-visible {
+    outline-offset: -2px;
+  }
+  .preview a {
+    position: relative;
+    display: block;
+    cursor: zoom-in;
+  }
+  .preview img {
+    border-radius: var(--inset);
+    width: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .preview a span {
+    position: absolute;
+    right: 13px;
+    bottom: 13px;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: #151816;
+    border: 1px solid #6f726d;
+    border-radius: 4px;
+    width: 36px;
+    height: 36px;
+  }
+  .preview a:hover span {
+    background: #292c2a;
+  }
+  .preview svg {
+    width: 17px;
+  }
+  .views button {
+    gap: 9px;
+  }
+  .views svg {
+    width: 17px;
+  }
+  .tour-heading,
+  .tour-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+  }
+  .tour-heading {
+    margin-bottom: 40px;
+  }
+  .views {
+    gap: 26px;
+  }
+  .preview {
+    padding: 36px 5% 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .preview img {
+    border-radius: 7px 7px 0 0;
+  }
+  .tour-info {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: 1fr 1.65fr auto;
+    gap: 5%;
+  }
+  .tour-info h3 {
+    font-size: clamp(24px, 2.2vw, 38px);
+    font-weight: 550;
+    letter-spacing: -0.04em;
+    line-height: 1.14;
+    text-wrap: balance;
+  }
+  .tour-info .answer {
+    max-width: 52ch;
+    margin: 0;
+    font-size: 17px;
+  }
+
+  /* Client examples */
+  #clients,
+  .project {
+    display: grid;
+    grid-template-columns: minmax(0, 40fr) minmax(0, 54fr);
+    gap: 6%;
+    align-items: center;
+  }
+  .cable {
+    width: min(310px, 95%);
+    height: auto;
+    margin-bottom: 20px;
+  }
+  .snippet,
+  .shell {
+    border-radius: var(--inset);
+    border: 1px solid var(--divider);
+    background: var(--panel);
+    overflow: hidden;
+  }
+  .toolbar {
+    border-bottom: 1px solid var(--divider);
+    gap: 22px;
+  }
+  .toolbar {
+    padding: 0 22px;
+    background: var(--tab);
+    justify-content: space-between;
+  }
+  .toolbar fieldset {
+    gap: 22px;
+  }
+  .toolbar [data-choice] {
+    min-height: 54px;
+  }
+  button[data-copy] {
+    color: var(--secondary);
+    gap: 7px;
+    font-size: 13px;
+    min-height: 40px;
+  }
+  button[data-copy]:hover {
+    color: var(--action);
+  }
+  button[data-copy] svg {
+    width: 16px;
+  }
+  pre {
+    font: clamp(13px, 1.03vw, 16px) / 1.78 var(--mono);
+    padding: 24px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    tab-size: 2;
+  }
+  pre:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+  .snippet code {
+    min-height: 19.58em;
+    display: block;
+  }
+  .command {
+    color: var(--syntax);
+    font-weight: 550;
+  }
+  .literal {
+    color: var(--string);
+  }
+
+  /* Stack keeps the three sets of instructions visible. */
+  .build-heading,
+  .build-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 40fr) minmax(0, 54fr);
+    gap: 6%;
+    align-items: center;
+  }
+  .build-heading {
+    margin-bottom: 36px;
+  }
+  .build-heading > div + div {
+    justify-self: end;
+    text-align: right;
+  }
+  .build-heading .devices {
+    justify-content: flex-end;
+  }
+  .build-heading p,
+  .build-list p {
+    margin: 14px 0 0;
+  }
+  .build-heading .requirements {
+    font: 13px / 1.5 var(--mono);
+    max-width: 48ch;
+  }
+  .build-list {
+    padding: 0;
+    list-style: none;
+    margin: 0 0 30px;
+  }
+  .build-list li {
+    border-block-start: 1px solid var(--divider);
+    padding: 26px 0;
+  }
+  .build-list li:last-child {
+    border-bottom: 1px solid var(--divider);
+  }
+  .build-list h3 {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-weight: 550;
+    font-size: 26px;
+    letter-spacing: -0.03em;
+  }
+  .build-list h3 span {
+    font: 500 15px var(--mono);
+    color: var(--mark);
+  }
+  .build-list p {
+    font-size: 16px;
+    margin-top: 8px;
+    max-width: 48ch;
+  }
+  .build-list .shell {
+    margin: 0;
+    min-height: 0;
+  }
+  .build-list .shell pre {
+    padding: 24px 86px 24px 20px;
+    font-size: clamp(12px, 0.98vw, 15px);
+  }
+  .build-list .shell button {
+    top: 16px;
+    right: 16px;
+  }
+  @media (max-width: 1090px) {
+    .build-list .shell pre {
+      padding: 44px 14px 18px;
+    }
+    .build-list .shell button {
+      top: 4px;
+      right: 12px;
+    }
+  }
+  @media (max-width: 840px) {
+    .build-heading,
+    .build-list li {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .build-heading > div + div {
+      justify-self: start;
+      text-align: left;
+    }
+    .build-heading .devices {
+      justify-content: flex-start;
+    }
+    .build-heading {
+      margin-bottom: 26px;
+    }
+    .build-heading p,
+    .build-list p {
+      margin-bottom: 0;
+    }
+  }
+
+  /* Install */
+  .devices {
+    gap: 9px;
+  }
+  .devices button {
+    padding: 0 17px;
+    border-radius: 4px;
+    border: 1px solid var(--divider);
+  }
+  .shell {
+    position: relative;
+    margin-bottom: 22px;
+    min-height: 180px;
+  }
+  .shell button {
+    position: absolute;
+    right: 18px;
+    top: 7px;
+  }
+  .shell pre {
+    padding: 44px 20px 20px;
+  }
+  .project-links {
+    flex-wrap: wrap;
+    gap: 28px;
+  }
+  .project-links svg {
+    transform: rotate(-45deg);
+  }
+  .rack {
+    width: 100%;
+    height: auto;
+  }
+  .rack {
+    max-width: 435px;
+    justify-self: end;
+  }
+  @media (min-width: 1060px) and (max-width: 1280px) {
+    .views {
+      gap: 17px;
+    }
+  }
+  @media (max-width: 1060px) {
+    .tour-heading {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .tour-info {
+      gap: 24px;
+    }
+    .toolbar fieldset {
+      gap: 16px;
+    }
+    .chapter .toolbar button {
+      font-size: 13px;
+    }
+    .toolbar {
+      padding-inline: 16px;
+    }
+    pre {
+      padding: 18px;
+      font-size: 12px;
+    }
+  }
+  @media (max-width: 840px) {
+    #clients,
+    .project {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 30px;
+    }
+    .chapter,
+    .project {
+      padding: 58px 0;
+    }
+    .chapter p,
+    .project p {
+      max-width: 54ch;
+      margin: 16px 0 22px;
+    }
+    .build-heading p,
+    .build-list p {
+      margin-bottom: 0;
+    }
+    .tour-info {
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .tour-info .answer {
+      margin: 0;
+    }
+    .preview {
+      padding: 22px 3% 0;
+    }
+    .views {
+      gap: 20px;
+    }
+    .shell {
+      min-height: 0;
+    }
+    .rack {
+      justify-self: start;
+      max-width: 340px;
+    }
+    .cable {
+      max-width: 230px;
+    }
+  }
+  @media (max-width: 540px) {
+    .chapter,
+    .project {
+      padding: 46px 0;
+    }
+    .chapter h2,
+    .project h2 {
+      font-size: 36px;
+    }
+    .views svg {
+      display: none;
+    }
+    .views {
+      gap: 0;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .chapter .views button,
+    .chapter .toolbar button {
+      font-size: 12px;
+    }
+    .preview a span {
+      height: 30px;
+      width: 30px;
+      right: 8px;
+      bottom: 8px;
+    }
+    .preview {
+      padding: 0;
+    }
+    .preview img {
+      border-radius: 4px;
+    }
+    .toolbar {
+      padding: 0 12px;
+      gap: 8px;
+    }
+    .toolbar fieldset {
+      gap: 14px;
+    }
+    .toolbar [data-choice] {
+      min-height: 46px;
+    }
+    pre {
+      padding: 16px 12px;
+      font-size: 12px;
+    }
+    .snippet pre {
+      font-size: clamp(10px, 2.85vw, 12px);
+    }
+    .shell pre {
+      padding-inline: 12px;
+    }
+    .project-links {
+      gap: 14px;
+    }
+    .project-links a {
+      font-size: 13px;
+      gap: 6px;
+    }
+    footer {
+      justify-content: space-between;
+    }
+    footer a:first-child {
+      margin-right: 0;
+    }
+  }
+  @media (max-width: 375px) {
+    .toolbar fieldset {
+      gap: 10px;
+    }
+    .chapter .views button,
+    .chapter .toolbar button {
+      font-size: 11px;
+    }
+    .toolbar {
+      padding: 0 8px;
+    }
+    .chapter button[data-copy] {
+      gap: 3px;
+    }
+    .toolbar [data-copy] svg {
+      display: none;
+    }
+    .project-links {
+      gap: 10px;
+    }
+    .project-links a {
+      font-size: 12px;
+    }
+    footer {
+      font-size: 11px;
+      gap: 6px;
+    }
+  }
+}

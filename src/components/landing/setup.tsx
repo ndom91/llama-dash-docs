@@ -1,0 +1,250 @@
+import { Check, Copy } from "lucide-react";
+import { type ReactNode, useEffect, useState } from "react";
+import { githubUrl } from "@/components/github";
+import { Cable } from "./illustrations";
+import { DocsLink } from "./links";
+
+const clients = {
+  curl: [
+    "curl http://localhost:3000/v1/chat/completions \\",
+    '  -H "Authorization: Bearer sk-..." \\',
+    '  -H "Content-Type: application/json" \\',
+    "  -d '{",
+    '    "model": "my-model",',
+    '    "messages": [',
+    '      {"role": "user", "content": "Hello!"}',
+    "    ]",
+    "  }'",
+  ].join("\n"),
+  python: `from openai import OpenAI
+
+client = OpenAI(
+    base_url="http://localhost:3000/v1",
+    api_key="sk-...",
+)
+reply = client.chat.completions.create(
+    model="my-model",
+    messages=[{"role": "user", "content": "Hello!"}],
+)
+print(reply.choices[0].message.content)`,
+  typescript: `import OpenAI from "openai";
+
+const client = new OpenAI({
+  baseURL: "http://localhost:3000/v1",
+  apiKey: "sk-...",
+});
+const reply = await client.chat.completions.create({
+  model: "my-model",
+  messages: [{ role: "user", content: "Hello!" }],
+});
+console.log(reply.choices[0].message.content);`,
+};
+
+function CopyButton({ text, label }: { text: string; label: string }) {
+  const [status, setStatus] = useState("Copy");
+  useEffect(() => {
+    if (status === "Copy") return;
+    const timer = setTimeout(() => setStatus("Copy"), 1800);
+    return () => clearTimeout(timer);
+  }, [status]);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus("Copied");
+    } catch {
+      setStatus("Failed");
+    }
+  }
+  return (
+    <button
+      type="button"
+      data-copy={label}
+      onClick={copy}
+      aria-label={`Copy ${label}`}
+    >
+      {status === "Copied" ? <Check /> : <Copy />}
+      <span aria-live="polite">{status}</span>
+    </button>
+  );
+}
+
+function Code({ text }: { text: string }) {
+  const pattern =
+    /("[^"\n]*"|\b(?:curl|from|import|const|new|await|print|git|cd|cp|docker|openssl)\b|https?:\/\/[^\s]+)/g;
+  const output: ReactNode[] = [];
+  let offset = 0;
+  for (const match of text.matchAll(pattern)) {
+    const token = match[0];
+    const literal = token.startsWith('"') || token.startsWith("http");
+    output.push(
+      text.slice(offset, match.index),
+      <span key={match.index} className={literal ? "literal" : "command"}>
+        {token}
+      </span>,
+    );
+    offset = match.index + token.length;
+  }
+  return (
+    <pre>
+      <code>
+        {output}
+        {text.slice(offset)}
+      </code>
+    </pre>
+  );
+}
+
+const languages = [
+  { id: "curl", label: "curl" },
+  { id: "python", label: "Python" },
+  { id: "typescript", label: "TypeScript" },
+] as const;
+
+export function Clients() {
+  const [language, setLanguage] = useState<keyof typeof clients>("curl");
+  const text = clients[language];
+  return (
+    <section className="chapter" id="clients">
+      <div className="client-copy">
+        <Cable />
+        <h2>
+          Connect a client<span>.</span>
+        </h2>
+        <p>
+          Point your OpenAI or Anthropic client at llama-dash. Replace{" "}
+          <code>my-model</code> with your model ID and <code>sk-...</code> with
+          a key from the dashboard.
+        </p>
+        <DocsLink path="clients/endpoints">All client examples</DocsLink>
+      </div>
+      <div className="snippet">
+        <div className="toolbar">
+          <fieldset aria-label="Client language">
+            {languages.map(({ id: key, label }) => (
+              <button
+                key={key}
+                type="button"
+                data-choice={key}
+                aria-pressed={key === language}
+                onClick={() => setLanguage(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </fieldset>
+          <CopyButton key={language} text={text} label="request" />
+        </div>
+        <Code text={text} />
+      </div>
+    </section>
+  );
+}
+
+const quickStart = "getting-started/quick-start";
+export function Install() {
+  const [vendor, setVendor] = useState<"amd" | "nvidia">("nvidia");
+  const compose = `docker compose -f docker-compose.${vendor}.yaml`;
+  const steps = [
+    {
+      title: "Clone",
+      description: (
+        <>
+          Clone the repository and copy the example files. You’ll need Git,
+          Docker Compose and a GGUF model.
+        </>
+      ),
+      code: `git clone ${githubUrl}.git
+cd llama-dash
+cp .env.example .env
+cp config/config.example.yaml config/config.yaml`,
+    },
+    {
+      title: "Configure",
+      description: (
+        <>
+          Set <code>BETTER_AUTH_SECRET</code> in <code>.env</code> to the output
+          of this command. Put your GGUF in <code>./models/</code> and set its
+          container path in{" "}
+          <DocsLink plain path={quickStart}>
+            config/config.yaml
+          </DocsLink>
+          .
+        </>
+      ),
+      code: "openssl rand -base64 33",
+    },
+    {
+      title: "Start",
+      description: (
+        <>
+          Start both services. Once llama-swap is healthy, open{" "}
+          <a href="http://localhost:3000">localhost:3000</a>, create your user
+          and load the model.
+        </>
+      ),
+      code: `${compose} pull
+${compose} up -d
+${compose} ps`,
+    },
+  ];
+  return (
+    <section className="chapter" id="install">
+      <div className="build-heading">
+        <div>
+          <h2>
+            Run it locally<span>.</span>
+          </h2>
+          <p>
+            Docker Compose runs llama-dash and llama-swap together. Already have
+            llama-swap? Use the{" "}
+            <DocsLink plain path="getting-started/manual-setup">
+              manual setup
+            </DocsLink>
+            .
+          </p>
+        </div>
+        <div>
+          <fieldset className="devices" aria-label="GPU vendor">
+            {(["nvidia", "amd"] as const).map((gpu) => (
+              <button
+                type="button"
+                key={gpu}
+                data-choice={gpu}
+                aria-pressed={vendor === gpu}
+                onClick={() => setVendor(gpu)}
+              >
+                {gpu.toUpperCase()}
+              </button>
+            ))}
+          </fieldset>
+          <p className="requirements" aria-live="polite">
+            {vendor === "amd"
+              ? "Linux with a Vulkan driver and /dev/dri available."
+              : "Requires the NVIDIA Container Toolkit."}
+          </p>
+        </div>
+      </div>
+      <ol className="build-list">
+        {steps.map(({ title, description, code }, i) => (
+          <li key={title}>
+            <div>
+              <h3>
+                <span>0{i + 1}</span> {title}
+              </h3>
+              <p>{description}</p>
+            </div>
+            <div className="shell">
+              <Code text={code} />
+              <CopyButton
+                key={code}
+                text={code}
+                label={`${title.toLowerCase()} commands`}
+              />
+            </div>
+          </li>
+        ))}
+      </ol>
+      <DocsLink path={quickStart}>Full installation guide</DocsLink>
+    </section>
+  );
+}

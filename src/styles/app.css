@@ -68,13 +68,6 @@
   --ld-scrollbar-track: var(--color-fd-background);
 }
 
-html:has(.ld-root) {
-  --ld-soft-accent: #0b3425;
-  --ld-soft-accent-foreground: #2ce68c;
-  --ld-scrollbar-thumb: #1b704d;
-  --ld-scrollbar-track: #070809;
-}
-
 :where(#nd-sidebar, #nd-sidebar-mobile) {
   --color-fd-accent: var(--ld-soft-accent);
   --color-fd-accent-foreground: var(--ld-soft-accent-foreground);
@@ -392,11 +385,6 @@ body,
   html {
     --ld-scrollbar-thumb: var(--color-fd-foreground);
     --ld-scrollbar-track: var(--color-fd-background);
-  }
-
-  html:has(.ld-root) {
-    --ld-scrollbar-thumb: #d6dbd9;
-    --ld-scrollbar-track: #070809;
   }
 }
 
