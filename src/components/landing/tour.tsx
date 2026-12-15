@@ -1,7 +1,6 @@
-import { useHydrated } from "@tanstack/react-router";
+import { useHydrated, useLocation, useNavigate } from "@tanstack/react-router";
 import { useTheme } from "fumadocs-ui/provider/base";
 import { Activity, Boxes, Expand, History, MessagesSquare } from "lucide-react";
-import { useEffect, useState } from "react";
 import { DocsLink } from "./links";
 
 const screens = [
@@ -45,25 +44,16 @@ const screens = [
 
 export function Tour() {
   const { resolvedTheme } = useTheme();
-  const dark = useHydrated() && resolvedTheme === "dark";
-  const [active, setActive] = useState(screens[0]);
-  // Older homepage links used #sessions for the session walkthrough.
-  useEffect(() => {
-    function showSessions() {
-      if (window.location.hash === "#sessions") {
-        setActive(
-          screens.find((screen) => screen.id === "sessions") ?? screens[0],
-        );
-      }
-    }
-    showSessions();
-    window.addEventListener("hashchange", showSessions);
-    return () => window.removeEventListener("hashchange", showSessions);
-  }, []);
+  const hydrated = useHydrated();
+  const dark = hydrated && resolvedTheme === "dark";
+  const hash = useLocation({ select: (location) => location.hash });
+  const navigate = useNavigate();
+  const active =
+    screens.find(({ id }) => hydrated && id === hash) ?? screens[0];
   const image = `/screenshots/${active.file}${dark ? "" : "_light"}.png`;
   return (
     <section className="chapter" id="tour" aria-label="Dashboard tour">
-      <div className="tour-heading" id="sessions">
+      <div className="tour-heading">
         <h2>
           Inside the dashboard<span>.</span>
         </h2>
@@ -72,9 +62,17 @@ export function Tour() {
             <button
               type="button"
               key={screen.id}
+              id={screen.id}
               data-choice={screen.id}
               aria-pressed={active === screen}
-              onClick={() => setActive(screen)}
+              onClick={() =>
+                navigate({
+                  hash: screen.id,
+                  replace: true,
+                  resetScroll: false,
+                  hashScrollIntoView: false,
+                })
+              }
             >
               <screen.icon />
               {screen.label}

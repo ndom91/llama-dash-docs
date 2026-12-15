@@ -1,4 +1,12 @@
-import { GitBranch, Globe, History, KeyRound } from "lucide-react";
+import {
+  Activity,
+  ChevronRight,
+  GitBranch,
+  Globe,
+  History,
+  KeyRound,
+  MessagesSquare,
+} from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { DocsLink } from "./links";
 
@@ -50,6 +58,18 @@ const entries = [
     body: "Match the model, endpoint, API key or prompt size. Rewrite a model name, reject a request or send it to a direct upstream. Unmatched requests go to llama-swap.",
     path: "access-policy/routing-rules",
     link: "Write a rule",
+  },
+  {
+    id: "agent-sessions",
+    icon: MessagesSquare,
+    Demo: AgentSessions,
+    title: "Agent sessions",
+    short: "Agent sessions",
+    label: "Session transcript",
+    lead: "See how your agent got to its answer.",
+    body: "Read requests that share a session ID as one transcript. Expand a tool call to see its result, check token usage for the session or export the conversation as Markdown.",
+    path: "dashboard/sessions",
+    link: "Explore sessions",
   },
 ];
 
@@ -154,7 +174,7 @@ const routes = [
 ];
 export function Features() {
   return (
-    <section id="features" aria-label="Gateway features">
+    <section id="features" aria-label="Features">
       <div className="jump">
         {entries.map(({ id, short, icon: Icon }) => (
           <a key={id} href={`#${id}`}>
@@ -162,6 +182,10 @@ export function Features() {
             {short}
           </a>
         ))}
+        <a href="#system">
+          <Activity />
+          GPU monitoring
+        </a>
       </div>
       {entries.map(
         ({ id, title, lead, body, path, link, label, Demo, icon: Icon }) => (
@@ -378,5 +402,52 @@ function RoutingRules() {
         {selected.destination}
       </div>
     </>
+  );
+}
+
+function AgentSessions() {
+  return (
+    <div className="transcript">
+      <div className="message">
+        <b>You</b>
+        <span>Fix the failing slug test.</span>
+      </div>
+      <details>
+        <summary>
+          <ChevronRight />
+          <b>Bash</b>
+          <code>pnpm test slug</code>
+          <span className="failed">1 failed</span>
+        </summary>
+        <div className="tool-result">
+          Expected "hello-world", received "Hello-World"
+        </div>
+      </details>
+      <details open>
+        <summary>
+          <ChevronRight />
+          <b>Edit</b>
+          <code>src/slug.ts</code>
+          <span>Applied</span>
+        </summary>
+        <div className="tool-result">
+          <del>− return slug;</del>
+          <ins>+ return slug.toLowerCase();</ins>
+        </div>
+      </details>
+      <details>
+        <summary>
+          <ChevronRight />
+          <b>Bash</b>
+          <code>pnpm test slug</code>
+          <span>8 passed</span>
+        </summary>
+        <div className="tool-result">8 tests passed in 241 ms.</div>
+      </details>
+      <div className="message">
+        <b>Assistant</b>
+        <span>Slugs now use lowercase. All 8 tests pass.</span>
+      </div>
+    </div>
   );
 }

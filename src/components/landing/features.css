@@ -14,21 +14,19 @@
   .jump {
     justify-content: space-between;
     gap: 12px;
-    border-bottom: 1px solid var(--divider);
-    padding: 24px 0;
+    border-block: 1px solid var(--divider);
+    padding-block: 18px;
   }
   .jump a {
     font: 500 14px var(--mono);
     gap: 10px;
+    min-height: 44px;
     padding-block: 6px;
   }
   .jump svg,
   .caption svg {
     color: var(--mark);
     width: 18px;
-  }
-  .jump {
-    border-top: 1px solid var(--divider);
   }
   .feature {
     display: grid;
@@ -100,6 +98,67 @@
   }
   .specimen b {
     font-weight: 500;
+  }
+  .transcript {
+    --gutter: clamp(12px, 1.4vw, 20px);
+  }
+  .transcript .message {
+    display: grid;
+    gap: 4px;
+    padding: 16px var(--gutter);
+  }
+  .transcript .message b {
+    color: var(--secondary);
+  }
+  .transcript details,
+  .transcript .message:last-child {
+    border-top: 1px solid var(--divider);
+  }
+  .transcript summary {
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    padding: 12px var(--gutter);
+    min-height: 44px;
+    cursor: pointer;
+    list-style: none;
+    outline-offset: -3px;
+  }
+  .transcript summary::-webkit-details-marker {
+    display: none;
+  }
+  .transcript summary:hover {
+    background: var(--tab);
+  }
+  .transcript svg {
+    width: 1.1em;
+    height: 1.1em;
+    color: var(--secondary);
+  }
+  .transcript details[open] svg {
+    transform: rotate(90deg);
+  }
+  .transcript summary span {
+    margin-left: auto;
+  }
+  .transcript summary span,
+  .transcript ins {
+    color: var(--mark);
+  }
+  .transcript summary .failed,
+  .transcript del {
+    color: var(--warning);
+  }
+  .transcript .tool-result {
+    background: var(--tab);
+    padding: 12px var(--gutter) 12px calc(var(--gutter) + 1.9em);
+    overflow-wrap: anywhere;
+  }
+  .transcript ins,
+  .transcript del {
+    display: block;
+    text-decoration: none;
+    line-height: 1.8;
   }
   .histogram {
     margin: 21px 22px 0;
@@ -279,6 +338,10 @@
     color: var(--mark);
   }
   @media (max-width: 1120px) {
+    .jump a {
+      font-size: 13px;
+      gap: 7px;
+    }
     .drawing {
       padding: 15px;
     }
@@ -318,6 +381,14 @@
       gap: 5px;
     }
   }
+  @media (max-width: 960px) {
+    .jump {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0 12px;
+      padding-block: 12px;
+    }
+  }
   @media (max-width: 860px) {
     .feature {
       grid-template-columns: minmax(0, 1fr);
@@ -332,23 +403,23 @@
     .feature .doclink {
       font-size: 14px;
     }
-    .jump a {
-      font-size: 12px;
-      gap: 6px;
-    }
     .meter {
       width: 20vw;
     }
   }
   @media (max-width: 700px) {
-    .jump {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      padding: 16px 0;
-    }
     .drawing {
       padding: 0;
+    }
+  }
+  @media (max-width: 610px) {
+    .jump {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 6px;
+    }
+    .jump a {
+      font-size: 12px;
+      gap: 6px;
     }
   }
   @media (max-width: 540px) {
