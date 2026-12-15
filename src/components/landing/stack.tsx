@@ -47,14 +47,14 @@ export function Stack() {
       <section className="hero" id="architecture">
         <div className="pitch">
           <h1>
-            Your local LLM
+            One gateway for
             <br />
-            stack, in view<em>.</em>
+            your LLM stack<em>.</em>
           </h1>
           <p>
-            llama-dash is an open-source gateway and dashboard for llama-swap.
-            Inspect inference and network history, manage API keys and route
-            requests.
+            Route requests between local models and hosted providers, manage API
+            keys and monitor inference traffic. Open source, self-hosted and
+            built around llama.cpp.
           </p>
           <div className="row actions">
             <a className="btn cta" href="#install">

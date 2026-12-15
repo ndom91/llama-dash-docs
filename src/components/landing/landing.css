@@ -234,7 +234,7 @@
     padding: clamp(38px, 3.8vw, 72px) 0;
   }
   h1 {
-    font-size: min(6.1vw, 93px);
+    font-size: min(5.55vw, 84px);
     font-weight: 550;
     letter-spacing: -0.04em;
     line-height: 1.025;
@@ -481,7 +481,7 @@
       width: 91%;
     }
     h1 {
-      font-size: 6.4vw;
+      font-size: 5.8vw;
     }
     .pitch p {
       margin: 20px 0 26px;
@@ -537,7 +537,7 @@
       gap: 28px;
     }
     h1 {
-      font-size: min(13.15vw, 82px);
+      font-size: min(11.7vw, 82px);
     }
     .pitch p {
       max-width: 26em;
