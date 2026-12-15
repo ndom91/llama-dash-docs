@@ -19,6 +19,10 @@ Passkeys outside localhost require `BETTER_AUTH_URL` to match the public HTTPS o
 
 Choose the dimension shown in each of the three [Usage](/docs/dashboard/usage) breakdown panels. The defaults are app, API key, and model; the available options also include status, routing, host, end user, and session.
 
+## Network proxy
+
+Turn the [agent network proxy](/docs/concepts/network-proxy) on or off, allow private destinations, and set the allowed ports, idle timeout, and connection-row retention. The proxy is off by default; the defaults are port `443`, private destinations refused, a 600-second idle timeout, and 14 days of retention.
+
 ## Logging & privacy
 
 These settings control what the proxy persists after a request completes:

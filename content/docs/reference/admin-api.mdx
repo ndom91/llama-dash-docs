@@ -47,6 +47,15 @@ See [Usage](/docs/dashboard/usage) for the reporting and retention behavior.
 - `GET /api/events` — SSE dashboard invalidation/data events
 - `GET /api/log-events` — llama-swap log SSE (Logs page only)
 
+## Network
+
+- `GET /api/network-connections` — cursor-paginated tunnel log, newest first; the first page includes the matching `total`. Takes the Requests time params (`timeframe`, `from`/`to`, `ranges`), `key`/`key_not` (`none` matches rows without a key), `outcome`/`outcome_not`, `port`/`port_not`, `host` (substring), `client` (exact), and `limit` (up to 500)
+- `GET /api/network-connections/summary` — same filters; totals, ok/warn/err histogram buckets, per-option facet counts, open tunnels, and whether any tunnel has ever been logged
+- `GET /api/network-connections/:id` — one tunnel row
+- `GET/PATCH /api/settings/network-proxy` — read or update `enabled`, `allowedPorts`, `allowPrivateDestinations`, `idleTimeoutSeconds`, and `retentionDays`
+
+See [Agent network proxy](/docs/concepts/network-proxy).
+
 ## Config & policy
 
 - `GET/POST /api/config`, `POST /api/config/validate`

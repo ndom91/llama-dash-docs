@@ -1,0 +1,56 @@
+---
+title: Network
+description: Every HTTPS tunnel your agents opened through the network proxy.
+---
+
+The Network page lists the tunnels logged by the [agent network proxy](/docs/concepts/network-proxy): one row per `CONNECT`, with the destination, API key, outcome, timing, and bytes. Open it from the sidebar or with `g` `w`.
+
+## Before the first tunnel
+
+- **Proxy off** - the page explains what the proxy logs, offers an **Enable network proxy** switch, and shows the agent environment snippet and current defaults.
+- **Waiting** - the proxy is on but nothing has been logged yet. The page shows the snippet with your host and port, plus a `curl -x` command to test it.
+
+The header pill shows whether the proxy is on and its port. Select it to open [Settings](/docs/dashboard/settings) › **Network proxy**.
+
+## Filters
+
+The header time-range picker uses the same presets and custom ranges as [Requests](/docs/dashboard/requests). The filter bar then narrows the page by:
+
+- Host, as a substring search.
+- Outcome, API key (including rows with no key), and port. Each is a multi-select with per-option counts.
+
+Filters are stored in the URL, so a filtered view can be shared.
+
+## Stats and chart
+
+The stats strip shows, for the current filters:
+
+- **Tunnels** - total rows.
+- **Denied / failed** - every outcome except `ok` and `idle_timeout`.
+- **Down** and **Up** - bytes relayed in each direction.
+- **Open now** - tunnels that are currently open and not yet logged.
+
+The histogram stacks tunnels by tone: ok, warning (`auth_failed` and `idle_timeout`), and error. Click or drag across buckets to select time intervals, as on Requests. The selection filters the stats and table; the chart itself keeps showing every bucket.
+
+## Table
+
+The table shows time, key, target, outcome, status code, duration, bytes down, bytes up, and connect time. It loads more rows as you scroll and picks up new tunnels as they close.
+
+Keyboard shortcuts:
+
+- `j` or `ArrowDown` selects the next row.
+- `k` or `ArrowUp` selects the previous row.
+- `Enter` opens the selected row.
+- `Escape` closes the drawer.
+
+## Detail drawer
+
+Selecting a row opens a drawer beside the table. Its row ID is stored in `?net=`, so the link opens the same connection. On narrow screens the drawer is full-screen.
+
+The drawer shows:
+
+- **Timing** and **Bytes** for tunnels that opened.
+- **Why** - a plain-language explanation for any outcome other than `ok`. For example, it names the private range a denied address falls in, or the allowed ports a blocked port is missing from, and links to the setting or API keys page to fix it.
+- **Details** - key, client address, user agent, resolved IP, and row ID.
+- Actions to filter by this host, this key (or this client for rows without a key), and to copy the ID.
+- Up to six related rows from the last hour: the same host for normal tunnels, the same key's denials for denied rows, or the same client for rejected keys.

@@ -43,6 +43,10 @@ All Anthropic requests are then transparently proxied while llama-dash logs the 
 
 For provider-key (non-subscription) flows, store the upstream token in the [credential vault](/docs/access-policy/upstream-credentials) and add a credential binding to the routing rule. A binding can set an outbound header automatically or replace a client-sent placeholder like `{{llama-dash:credential:anthropic-prod}}`. Injected values are redacted from request logs; the request detail view records non-secret credential name/slug metadata for audit.
 
+## Network traffic
+
+To also log the other HTTPS connections Claude Code and its tools open, such as `git` and `curl`, start it with the [agent network proxy](/docs/concepts/network-proxy).
+
 ## Remote MCP servers
 
 For remote MCP servers, create an [MCP relay](/docs/clients/mcp-relays) instead of pointing Claude Code directly at the provider.

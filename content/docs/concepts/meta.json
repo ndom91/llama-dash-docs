@@ -1,5 +1,11 @@
 {
   "title": "How it works",
   "icon": "Workflow",
-  "pages": ["architecture", "proxy", "inference-backends", "request-logging"]
+  "pages": [
+    "architecture",
+    "proxy",
+    "network-proxy",
+    "inference-backends",
+    "request-logging"
+  ]
 }

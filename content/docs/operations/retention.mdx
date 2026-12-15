@@ -18,6 +18,7 @@ The default retention policy is:
 | Failed MCP relay rows | 30 days |
 | Stored body/header text | 3 days |
 | Max stored body bytes | No limit (full bodies) |
+| [Network proxy](/docs/concepts/network-proxy) connection rows | 14 days |
 
 Successful MCP relay rows are shorter-lived because relays can be high-frequency and metadata-heavy. Failed relay rows are kept longer to preserve debugging context.
 
@@ -33,6 +34,7 @@ Request-log maintenance starts 60 seconds after process boot, then runs hourly. 
 - Deletes old successful MCP relay rows.
 - Deletes old failed MCP relay rows.
 - Clears request headers, request bodies, response headers, and response bodies from rows older than the body-retention window.
+- Deletes network proxy connection rows older than their retention, set in Settings › **Network proxy**.
 - Evicts matching entries from the in-memory recent-body cache.
 
 ## Manual maintenance

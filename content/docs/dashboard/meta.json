@@ -6,6 +6,7 @@
     "models",
     "requests",
     "sessions",
+    "network",
     "usage",
     "logs",
     "playground",
