@@ -3,9 +3,7 @@ title: Metrics
 description: Prometheus metrics at /metrics.
 ---
 
-llama-dash exposes a low-cardinality Prometheus text exporter at `/metrics`, covering proxy requests, tokens, credential-injection success/failure, latency-window gauges, queue depth/drops, upstream reachability, running models, and GPU gauges.
-
-Set [`METRICS_TOKEN`](/docs/reference/environment-variables) to require `Authorization: Bearer <token>` on the endpoint; leave it unset for unauthenticated scraping.
+Scrape `/metrics` for Prometheus data on traffic, latency, logging and hardware. The endpoint is public unless you set [`METRICS_TOKEN`](/docs/reference/environment-variables).
 
 ## Scraping
 
@@ -13,18 +11,41 @@ Set [`METRICS_TOKEN`](/docs/reference/environment-variables) to require `Authori
 curl http://localhost:3000/metrics
 ```
 
-With `METRICS_TOKEN` set:
+If you set `METRICS_TOKEN`, include it in the request.
 
 ```bash
 curl http://localhost:3000/metrics \
   -H 'Authorization: Bearer <token>'
 ```
 
-The endpoint returns Prometheus text format. It is intentionally low-cardinality so it is safe to scrape from a local or homelab Prometheus setup.
+Concurrent scrapes share one database read. llama-dash caches traffic totals and latency percentiles for five seconds. Each scrape reads the current queue, hardware and process gauges.
+
+## Log queue
+
+If a request or its capture is missing, check these metrics first.
+
+| Metric | What it measures |
+|---|---|
+| `llama_dash_log_queue_depth` | Pending log entries, up to 1,000 |
+| `llama_dash_log_queue_bytes` | UTF-8 bytes of queued text, up to 32 MiB |
+| `llama_dash_log_queue_payloads_dropped_total` | Entries stripped of headers and bodies to fit the byte limit |
+| `llama_dash_log_queue_dropped_total` | Entire entries lost to queue limits or failed database writes |
+
+Both drop counters reset on restart. Watch their rates to catch bursts between scrapes. A [dropped capture](/docs/concepts/request-logging#logging-under-load) can leave the request and its token counts intact.
+
+## Event loop delay
+
+Node samples every 10 ms. These gauges show the last complete 30-second window, or the current partial window during startup. An idle process typically reads around **0.010 seconds** because the reading includes the sampling interval.
+
+| Metric | What to look for |
+|---|---|
+| `llama_dash_event_loop_delay_p50_seconds` | Typical delay between samples |
+| `llama_dash_event_loop_delay_p99_seconds` | Delays affecting the slowest 1% of samples |
+| `llama_dash_event_loop_delay_max_seconds` | Brief stalls that percentiles can miss |
 
 ## Metric families
 
-Process and request metrics:
+### Process and requests
 
 - `llama_dash_process_uptime_seconds`
 - `llama_dash_requests_total`
@@ -32,16 +53,19 @@ Process and request metrics:
 - `llama_dash_credential_injections_total`
 - `llama_dash_request_duration_p50_seconds_30m`
 - `llama_dash_request_duration_p95_seconds_30m`
-- `llama_dash_log_queue_depth`
-- `llama_dash_log_queue_dropped_total`
 
-Backend metrics:
+Request, token and credential totals come from retained log entries. They can fall after pruning and exclude dropped entries.
+
+### Backend and host
 
 - `llama_dash_upstream_reachable`
 - `llama_dash_upstream_latency_seconds`
 - `llama_dash_models_running`
+- `llama_dash_cpu_utilization_percent` (when available)
 
-[Network proxy](/docs/concepts/network-proxy) metrics, counted since startup:
+### Network proxy
+
+[Network proxy](/docs/concepts/network-proxy) counters reset on restart.
 
 - `llama_dash_network_tunnels_total` — connection attempts by `outcome`, including unlogged `407` challenges
 - `llama_dash_network_bytes_total` — bytes relayed by `direction`
@@ -49,7 +73,9 @@ Backend metrics:
 - `llama_dash_network_log_queue_depth`
 - `llama_dash_network_log_queue_dropped_total`
 
-GPU metrics, emitted per detected GPU when available:
+### GPUs
+
+Each detected GPU reports the readings it supports.
 
 - `llama_dash_gpu_memory_used_bytes`
 - `llama_dash_gpu_memory_total_bytes`
@@ -60,7 +86,7 @@ GPU metrics, emitted per detected GPU when available:
 
 ## Labels
 
-`llama_dash_requests_total` is labeled by endpoint, model, status class, and stream mode. Endpoint labels are allowlisted:
+`llama_dash_requests_total` uses the labels `endpoint`, `model`, `status_class` and `streamed`. The following endpoints have their own labels.
 
 - `/v1/chat/completions`
 - `/v1/messages`
@@ -78,12 +104,8 @@ GPU metrics, emitted per detected GPU when available:
 - `/sdapi/v1/txt2img`
 - `/sdapi/v1/img2img`
 
-Versionless `/v/*` requests are counted under the matching `/v1/*` label. Any other endpoint is normalized to `other` to avoid unbounded label cardinality.
+Versionless `/v/*` requests use the matching `/v1/*` label. Unlisted endpoints share `other`. Missing or empty model names use `unknown`.
 
-`llama_dash_tokens_total` is labeled by model and token type: `prompt`, `completion`, `cache_creation`, `cache_read`, and `total`.
+`llama_dash_tokens_total` groups tokens by `model` and `type`. The type can be `prompt`, `completion`, `cache_creation`, `cache_read` or `total`.
 
-GPU metrics are labeled by index, GPU name, and driver.
-
-## Notes
-
-Request and token counters are derived from rows in the request log. If the bounded log queue drops rows under heavy load, Prometheus counters based on request rows will not include those dropped rows. Watch `llama_dash_log_queue_dropped_total` for that condition.
+GPU metrics are labeled by index, GPU name and driver.

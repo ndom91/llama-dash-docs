@@ -1,13 +1,17 @@
 ---
 title: Admin API
-description: The /api/* surface the dashboard reads.
+description: Endpoints for dashboard data, session exports and database maintenance.
 ---
 
-The admin API (`/api/*`) serves JSON to the dashboard. When dashboard auth is enabled, all routes below are gated except `/api/auth/*`. JSON `GET` responses support conditional ETag polling (`304` on a matching `If-None-Match`).
+Most endpoints return JSON. When a GET response includes an `ETag`, send it back in `If-None-Match` to get `304` if nothing changed. Payloads, session pages and downloads use `Cache-Control: no-store`.
 
 ## Auth
 
-- `/api/auth/*` — Better Auth: first-user signup, username/password and passkey sign-in, session lookup, sign-out.
+Use a [dashboard session](/docs/access-policy/authentication) for `/api/*` requests. Three paths bypass the dashboard session check.
+
+- `/api/auth/*` — Better Auth handles signup, sign-in, passkeys, session lookup and sign-out.
+- `GET /api/login-meta` — public instance details and whether signup is open.
+- `GET /api/gpu` — public cached hardware readings for monitoring.
 
 ## Models
 
@@ -15,18 +19,33 @@ The admin API (`/api/*`) serves JSON to the dashboard. When dashboard auth is en
 - `GET /api/models/:id` — model detail (stats, events, recent requests, config snippet, key breakdown, last recorded weights specs)
 - `POST /api/models/:id/load`, `/api/models/:id/unload`, `/api/models/unload`
 - `POST /api/models/pause`, `POST /api/models/resume` — pause or resume all inference (llama-swap v268+)
-- `GET /api/models/:id/reasoning-effort` — reasoning effort levels from llama-server `/props`; `null` unless the model is running, so it never triggers a load
+- `GET /api/models/:id/reasoning-effort` — reasoning effort levels from llama-server `/props`. Returns `null` for stopped models without loading them.
 - `GET /api/model-timeline` — load/unload events for the timeline
 - `GET /api/model-activity` — bucketed request counts by model
 
 ## Requests
 
-- `GET /api/requests` — cursor-paginated list
-- `GET /api/requests/stats` — req/s, tok/s, p50, error rate + sparklines
-- `GET /api/requests/histogram` — bucketed req/s histogram
-- `GET /api/requests/:id/metadata` — request details and adjacent navigation
-- `GET /api/requests/:id/payloads` — request and response payloads
-- `GET /api/requests/:id/session?cursor=` — cursor-paginated requests with payloads for the session that request belongs to
+- `GET /api/requests` — filtered list, 50 rows by default. Set `limit` up to 500. Pass `nextCursor` as `cursor` with the same filters and sort order.
+- `GET /api/requests/count` — total matches across all pages.
+- `GET /api/requests/filter-options` — available models, keys, system keys and hosts.
+- `GET /api/requests/filter-counts` — counts by model, key, host and routing for the selected time window and `includeMcp` setting. Other filters do not narrow these counts.
+- `GET /api/requests/stats` — request and token rates, median latency, error rate and sparklines.
+- `GET /api/requests/histogram` — request counts by time bucket. Set `timeframe` to apply list filters.
+- `GET /api/requests/:id/metadata` — request details and adjacent request IDs.
+- `GET /api/requests/:id/payloads` — retained request and response headers and bodies.
+
+The list hides MCP relays unless you set `includeMcp=true`. Repeat `model`, `key`, `host` or `routing` to include multiple values. Use the corresponding `_not` parameter to exclude values. Mixing both forms for one filter returns `400`.
+
+### Sessions
+
+Use a **request ID** from the [session](/docs/dashboard/sessions) in both URLs.
+
+- `GET /api/requests/:id/session` — set `order` to `asc` (default) or `desc` and `limit` to 1–20 (default 20). Descending pages can include an extra `olderContext` record.
+- `GET /api/requests/:id/session/export?format=jsonl` — stream a chronological download. Use `format=md` for Markdown.
+
+Pages target 4 MiB of decoded captures. **Follow `nextCursor` until it is `null`**, even on short or empty pages. Send it as `cursor` and keep the same order.
+
+JSONL includes one object per request. Affected rows include `captureWarnings` with `requestBody` or `responseBody` set to `truncated` or `unavailable`.
 
 ## Usage
 
@@ -39,18 +58,26 @@ See [Usage](/docs/dashboard/usage) for the reporting and retention behavior.
 ## System & events
 
 - `GET /api/health` — upstream reachability, version, latency, and `paused`
-- `GET /api/system` — runtime, update and pricing status, DB, proxy, log queue, poller status, GPU details, and measured model footprints
+- `GET /api/system` — runtime, updates, pricing, [database statistics](/docs/dashboard/system#database), proxy, log queue, pollers, GPUs and model footprints.
 - `GET /api/system/telemetry?range=5m|15m|1h|6h|24h` — telemetry series, latest sample, model events, and recent system events
 - `GET/PATCH /api/settings/system-thresholds` — read or update System page thresholds
-- `POST /api/system/request-logs/prune`, `POST /api/system/database/compact`
-- `GET /api/gpu` — cached GPU stats
-- `GET /api/events` — SSE dashboard invalidation/data events
-- `GET /api/log-events` — llama-swap log SSE (Logs page only)
+- `GET /api/events` — live dashboard updates over server-sent events (SSE).
+- `GET /api/log-events` — live llama-swap logs over SSE.
+
+After cleanup, `requests.pruned` lists up to 512 affected request IDs in `ids`. Refresh all cached captures if `ids` is `null`. If `metadata` is `true`, request rows were deleted too. Refresh tunnel lists on `network.pruned`.
+
+### Logging and maintenance
+
+- `GET /api/settings/privacy` — current capture and [retention settings](/docs/dashboard/settings#retention).
+- `PATCH /api/settings/privacy` — send only the fields to change. These include `fullBodyRetentionDays`, `previewKiB`, `bodyRetentionDays` and `payloadBudgetGiB`. Lowering the budget can permanently delete captures.
+- `POST /api/system/request-logs/prune` — apply retention now and return cleanup counts.
+- `POST /api/system/database/checkpoint` — flush changes and truncate the write-ahead log (WAL). If the endpoint returns `503` because SQLite is busy, retry during a quiet period.
+- `POST /api/system/database/compact` — rewrite the database and enable incremental vacuum. This pauses dashboard and proxy traffic. [Back up first](/docs/getting-started/updating#after-the-update).
 
 ## Network
 
-- `GET /api/network-connections` — paginated connection log, newest first. Filters: the Requests time params, `key`, `outcome`, `port` (each with a `_not` variant; key `none` means no key), `host`, `client`, and `limit` (max 500)
-- `GET /api/network-connections/summary` — same filters; totals, chart buckets, filter counts, and open tunnels
+- `GET /api/network-connections` — connection log, newest first. Set `limit` up to 500. Use the Requests time filters, `host`, `client`, `key`, `outcome` or `port`. The last three support `_not` exclusions. Use `key=none` for connections without a key.
+- `GET /api/network-connections/summary` — totals, chart buckets, filter counts and open tunnels for the same filters.
 - `GET /api/network-connections/:id` — one connection
 - `GET/PATCH /api/settings/network-proxy` — proxy settings
 
@@ -58,7 +85,9 @@ See [Agent network proxy](/docs/concepts/network-proxy).
 
 ## Config & policy
 
-- `GET/POST /api/config`, `POST /api/config/validate`
+- `GET /api/config` — read the file and its `modifiedAt` timestamp.
+- `POST /api/config/validate` — check `content` without saving.
+- `PUT /api/config` — send the edited `content` and the original `modifiedAt`. Check `saved` in the response. A `409` means the file changed since you read it.
 - `GET/POST /api/keys`, `GET/PATCH /api/keys/:id`
 - `/api/aliases` — model alias CRUD
 - `/api/routing-rules` — routing rule CRUD + reorder
@@ -69,4 +98,4 @@ See [Agent network proxy](/docs/concepts/network-proxy).
 ## Playground & metrics
 
 - `POST /api/playground/article-extract` — fetch + Readability-parse an article URL for Speech TTS
-- `GET /metrics` — Prometheus text exporter (see [Metrics](/docs/operations/metrics))
+- `GET /metrics` — [Prometheus metrics](/docs/operations/metrics). Access depends on `METRICS_TOKEN` independently of dashboard login.

@@ -1,57 +1,48 @@
 ---
 title: Sessions
-description: Read every request in a chat or coding-agent session as one transcript.
+description: Read a conversation, inspect tool calls and export the retained history.
 ---
 
-The session history page shows all requests that share a session ID as one read-only transcript. It is built from the request and response bodies llama-dash already logs, so it works for any client that sends a session ID.
+A session groups inference requests with the same session ID into a read-only transcript. It supports OpenAI Chat Completions, OpenAI Responses and Anthropic Messages.
 
 <DocsImage src="/screenshots/session_history_001.png" alt="Session history transcript with the session rail" />
 
 ## Open a session
 
-In a [request's detail view](/docs/dashboard/requests#detail-view), select the session ID or **view session history**. The page URL is `/sessions/<request-id>`, and it shows the whole session that request belongs to.
+In [request details](/docs/dashboard/requests#detail-view), select the session ID or **view session history**. The URL uses the request ID, as in `/sessions/<request-id>`.
 
-The link only appears when the request has a session ID. llama-dash takes it from the first of these headers that is present:
-
-- The session header set on the [Attribution](/docs/access-policy/attribution) page.
-- `x-claude-code-session-id`, which Claude Code sends.
-- `session-id`.
+If the link is missing, check which header your client sends. llama-dash looks for the [configured session header](/docs/access-policy/attribution) first, then `x-claude-code-session-id`, then `session-id`.
 
 ## Transcript
 
-The transcript reads the OpenAI Chat Completions, OpenAI Responses, and Anthropic Messages formats. It shows:
+The transcript shows new messages, tool calls and results, reasoning summaries and context such as system prompts. Side requests like title generation and token counting are marked separately.
 
-- User and assistant messages. Long messages are collapsed until you expand them.
-- Tool calls, each paired with its result.
-- Thinking and reasoning summaries.
-- Context pills for injected context, such as system prompts and `<system-reminder>` blocks.
-- Side requests, such as title generation, quota probes, helper calls, and token counts. These are marked so they don't break up the main conversation.
+- **Desktop** starts with the oldest requests. Choose **Load more requests** to continue.
+- **Mobile** starts with the newest requests. Tap **Load older requests** for earlier turns. Drag the bottom slider to jump between loaded requests.
 
-Requests load in pages of 20. Select **Load more requests** at the end of the transcript to load the next page.
+The first page loads up to four requests. Later pages load up to 20, targeting 4 MiB of decoded captures per page. A larger capture loads on its own.
 
 ## Session rail
 
-The rail beside the transcript has three sections:
+On mobile, tap **info** or **filter** to open these tabs.
 
-- **Session**: client, models used, request count, input and output tokens, cache-read share, tool calls and errors, estimated cost, and API key.
-- **Requests**: every request in order, with a latency bar. Errors are red and side requests use the accent color. Select a request to jump to it.
-- **Show**: toggles for messages, tool calls, expanded tool results, thinking, side requests, and context pills.
-
-On narrow screens, the rail moves into a collapsible **Session details & filters** panel above the transcript.
+- **Session** summarizes the loaded requests, including models, tokens, cache use, cost and tool errors. **Input captured** counts main requests with readable new input.
+- **Requests** shows latency and errors. Select a request to jump to it.
+- **Show** controls which parts of the conversation appear, including side requests and expanded tool results.
 
 ## Actions
 
-- **raw JSONL** downloads every request in the session, one JSON object per line.
-- **export .md** downloads the transcript as Markdown, with each request's new messages under its own heading.
-- **open in requests** opens the [Requests](/docs/dashboard/requests) page filtered to this session.
-- **← request detail** returns to the request you came from.
+Choose **Export** on desktop or **info → ⋯** on mobile. Downloads stream the entire retained session in chronological order, even if you have only loaded one page.
+
+- **Raw JSONL** saves one request per line, including captured bodies.
+- **Markdown** shows each turn's new messages and flags missing, truncated or unreadable content.
+
+On desktop, you can also copy the session ID or up to **4 MiB** of JSONL. For larger sessions, download the file. **Open in requests** filters the [request log](/docs/dashboard/requests) to this session.
 
 ## Limits
 
-The transcript can only show what llama-dash still has stored:
+If a loaded request is missing its input, the menu disables both JSONL actions. Markdown stays available.
 
-- Body text is cleared after **3 days** by default. Older requests still appear, but without their messages.
-- A max stored body bytes limit truncates bodies, which can cut messages short.
-- Request rows are pruned after 30 days by default.
+If a later page has a missing input, copying stops and your clipboard stays unchanged. JSONL downloads continue and flag missing or truncated bodies in `captureWarnings`.
 
-The **input captured** count in the rail shows how many main requests still have their input. It turns amber when some are missing. See [Log retention](/docs/operations/retention) to keep bodies longer.
+By default, large bodies shrink to previews after three days. Headers and bodies expire after seven days, and inference rows after 30 days. The [payload budget](/docs/operations/retention#payload-budget) can remove captures sooner. If cleanup changes a loaded transcript, it reloads from the first page.

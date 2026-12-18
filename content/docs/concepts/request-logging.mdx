@@ -1,44 +1,44 @@
 ---
 title: Request logging
-description: What llama-dash records per request, and the privacy and retention model.
+description: What llama-dash saves, how it handles sensitive data and why a capture might be missing.
 ---
 
-Every completed proxy exchange is logged as one row in SQLite. The log powers the Requests page, per-model and per-key breakdowns, and the dashboard's live counters.
-
-## Logged on completion
-
-A row is written when an exchange finishes (or the client disconnects), never on start. The write queue is **bounded** — if it fills under heavy traffic, dropping logs is preferred over blocking proxy traffic.
+When a request finishes or the client disconnects, llama-dash queues a log entry. The [Requests page](/docs/dashboard/requests) updates after SQLite commits the entry.
 
 ## What's captured
 
-- Per-call metadata: model, status, latency, token counts, estimated cost.
-- Routing and attribution context: the matched routing rule, action, and auth mode, plus client, end-user, and session metadata (see [Attribution](/docs/access-policy/attribution)).
-- Row classification: `inference` or `mcp_relay`. Successful MCP relay rows are metadata-only by default; relay failures keep bounded body/header snippets for debugging.
+Each entry records the model, status, timing, available token counts, estimated cost, routing decisions and [attribution](/docs/access-policy/attribution). SQLite stores the optional headers and bodies separately, so you can keep usage history after the captures expire.
 
-## Special cases
-
-- **WebSocket sessions.** Each [Realtime](/docs/clients/realtime) or `/comfyui/ws` session is one row, written on close. A clean session has status `200` and stream mode **WebSocket**. The body columns hold per-event-type counts, never audio.
-- **Paused inference.** Requests rejected with `503` while [inference is paused](/docs/dashboard/models#pausing-inference) are logged with an `inference_paused` error.
-- **UI passthroughs.** GETs through `/comfyui` and `/audiocpp` are logged without bodies.
-- **Versionless routes.** `/v/*` requests are logged under the matching `/v1/*` endpoint.
+Inference requests capture both bodies by default. Successful [MCP relay calls](/docs/clients/mcp-relays) keep only metadata by default. Failed calls follow the capture settings.
 
 ## Privacy
 
-By default, llama-dash stores full request and response bodies for inference requests, and clears stored body/header text after 3 days. Successful MCP relay calls do not persist body snippets by default; relay errors keep bounded snippets for investigation.
-
-You can change this on the [Settings](/docs/dashboard/settings) page:
-
-- Disable request-body persistence.
-- Disable response-body persistence.
-- Enable or disable successful MCP relay body persistence.
-- Set a max stored body bytes limit from `0` to `1 MiB`, or store full bodies.
+In [Settings → Logging & Privacy](/docs/dashboard/settings#logging--privacy), turn off request or response bodies independently. To limit each stored body, clear **Store full bodies** and enter a byte limit up to 1 MiB.
 
 <Callout type="warn">
-  Prompts and responses can contain sensitive data. Set max stored body bytes to
-  `0`, or disable request/response body capture, if request detail should keep
-  metadata only.
+  A limit of `0` skips body text. Headers can still be stored. With a positive
+  limit, recent bodies may remain visible in full in the 10 MiB memory cache
+  until eviction or restart.
 </Callout>
 
 ## Retention
 
-An hourly job prunes old rows — old inference rows, short-lived successful relay rows, longer-lived relay failures, and stale body/header text — to keep the SQLite file bounded. The Settings page also exposes immediate prune and SQLite compaction actions. See [Log retention](/docs/operations/retention).
+After applying the body limit, llama-dash tries Zstandard compression in the background for new bodies of **4 KiB** or more. It saves the compressed version only if it’s smaller and decompresses it on demand. Headers stay uncompressed. Changing [`PAYLOAD_COMPRESSION_MIN_BYTES`](/docs/reference/environment-variables) affects future writes only.
+
+By default, llama-dash keeps the original capture for three days, then up to 32 KiB per body until day seven. The [30 GiB payload budget](/docs/operations/retention#payload-budget) can remove captures earlier. Inference rows expire after 30 days. Daily usage totals remain available.
+
+## Logging under load
+
+The queue holds up to **1,000 entries** and **32 MiB** of text before compression. The server writes up to 100 entries at a time.
+
+- If a capture would exceed the byte limit, llama-dash drops its headers and bodies and keeps the metadata if it fits.
+- If the queue is full or even the metadata won't fit, the whole entry is lost. Log-based totals then undercount traffic.
+
+An oversized streaming response still reaches the client, and token counting continues. Check the [queue metrics](/docs/operations/metrics#log-queue) to see which limit affected logging.
+
+## Special cases
+
+- **WebSockets** log one entry when a session closes. [Realtime](/docs/clients/realtime) records event counts and token usage without audio. ComfyUI WebSockets omit message bodies.
+- **Paused inference** returns `503` and logs `inference_paused` when the [backend is paused](/docs/dashboard/models#pausing-inference).
+- **UI passthroughs** omit bodies for GET requests under `/comfyui` and `/audiocpp`.
+- **Versionless routes** appear under the matching `/v1/*` endpoint in the log.
