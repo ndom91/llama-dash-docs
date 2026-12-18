@@ -9,7 +9,7 @@ description: Keep llama-dash, llama-swap, and llama.cpp up to date.
 
 1. **Check free disk space.** Migrations that move captures or build search indexes need room for the copy, indexes and SQLite write-ahead log (WAL). The first startup can take longer on a large database.
 2. **Review retention.** Saved age limits carry over. The default [payload budget](/docs/operations/retention#payload-budget) is 30 GiB. If stored captures exceed it, cleanup can remove older captures as early as one minute after startup.
-3. **Back up the database.** Stop llama-dash and copy the entire database directory, including any `-wal` and `-shm` files. Keep this backup until you verify the update. Rolling back the app leaves migrations in place.
+3. **Back up the database.** Stop llama-dash and copy the entire database directory, including any `-wal` and `-shm` files. [Verify the backup](/docs/operations/database-maintenance#back-up-and-restore) before upgrading. Rolling back the app leaves migrations in place.
 
 ## Docker Compose
 

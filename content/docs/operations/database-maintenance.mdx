@@ -1,0 +1,49 @@
+---
+title: Database maintenance
+description: Find out what’s using disk space, choose a cleanup action and restore a SQLite backup.
+---
+
+Start in [System → Database](/docs/dashboard/system#database). Check **payloads**, **reusable** and **WAL** before choosing an action.
+
+| What you see | What to do |
+|---|---|
+| Old requests or captures you no longer need | Review [retention settings](/docs/dashboard/settings#retention). Choose **Apply retention now** to run cleanup before the next hourly pass. |
+| A large WAL after an upgrade | Choose **checkpoint** when traffic is quiet. Retry later if SQLite is busy. |
+| Lots of reusable space | Let SQLite reuse it. With **incremental vacuum** enabled, idle cleanup also returns space to disk. |
+| **Compact to enable** | [Back up first](#back-up-and-restore), then schedule a one-time **compact** during downtime. |
+
+## Why is the database larger than the budget?
+
+The default [30 GiB budget](/docs/operations/retention#payload-budget) covers stored headers and bodies after compression. The database also holds request details, indexes, usage totals and reusable space. The write-ahead log (WAL) is a separate file.
+
+Pruning frees space inside SQLite. **Used** can fall while **allocated** stays the same. Lowering the budget can permanently delete captures without immediately shrinking the file.
+
+## Why did the WAL grow?
+
+SQLite writes changes to the WAL before copying them into the main file. A large migration or a long-running reader can let it grow beyond 64 MiB. SQLite trims excess space when it reuses the WAL.
+
+**Checkpoint** copies pending changes into the main file and truncates the WAL. Writes can pause briefly. Never delete the WAL by hand. It can contain committed data.
+
+## When will disk space return?
+
+New databases have incremental vacuum enabled. Once llama-dash finishes rebuilding daily usage totals at startup, it checks for free space every 10 seconds. When the proxy and logging queue are idle, it can reclaim up to 1 MiB per pass, keeping 64 MiB for reuse. Check **reusable** again after a quiet period. The file on disk may shrink only after a checkpoint.
+
+**Compact** rewrites the database and pauses both the dashboard and inference traffic. Allow up to twice the database size in **additional free space**, plus room for your backup. Afterward, confirm **incremental vacuum** shows **enabled**. Routine cleanup needs no further compaction.
+
+## Back up and restore
+
+1. Stop llama-dash. For a manual install, locate `data/dash.db` or your configured `DATABASE_PATH`. For [Docker Compose](/docs/getting-started/updating#backing-up-the-database), the file is `/data/dash.db`.
+2. Copy the database directory to a new, private location. Keep any matching `-wal` and `-shm` files with the database. If you’re only making a backup, restart llama-dash after the copy finishes.
+3. Keep your configuration and secrets secure. You need the original `CREDENTIAL_ENCRYPTION_KEY` to read [stored credentials](/docs/access-policy/upstream-credentials).
+
+To check the backup, make a working copy in a fresh directory. Run this SQLite command there with your database filename. Expect `ok`.
+
+```bash
+sqlite3 -readonly dash.db 'PRAGMA quick_check;'
+```
+
+**To restore**
+
+1. Stop llama-dash and move the current database and its companion files aside together.
+2. Copy the backup into the empty database location. Make sure the service account can write to the files and directory.
+3. Start llama-dash and verify the request history and settings. Startup applies pending migrations, so keep the original backup intact.

@@ -49,8 +49,4 @@ Use this panel to see where disk space goes.
 
 ## Maintenance
 
-**Large WAL after an update?** Choose **checkpoint** during a quiet period. SQLite copies pending changes into the database and truncates the WAL. Writes can pause briefly. If the database is busy, try again later. Never delete the WAL manually.
-
-**Lots of reusable space?** Check **incremental vacuum**. When enabled, llama-dash gradually returns space to disk while idle and keeps 64 MiB available for reuse. New databases enable this automatically.
-
-If the panel says **compact to enable**, follow the [one-time upgrade steps](/docs/getting-started/updating#after-the-update). A full compaction pauses the dashboard and proxy.
+Use **checkpoint** for a large WAL and **compact** to enable incremental vacuum on older databases. Compaction pauses the dashboard and proxy. See [Database maintenance](/docs/operations/database-maintenance) for disk space requirements, backups and recovery.

@@ -35,4 +35,4 @@ llama-dash checks the budget every minute and during pruning. If captures exceed
 
 Pruning starts one minute after startup and runs hourly. Choose **Apply retention now** in Settings to run it sooner. If llama-dash is still building daily usage totals, it waits to delete inference rows. Capture and relay cleanup can continue.
 
-SQLite can reuse space freed by pruning. If the file stays large, check [System → Database](/docs/dashboard/system#database) for reusable space and incremental vacuum status.
+SQLite can reuse space freed by pruning. If the file stays large, see [Database maintenance](/docs/operations/database-maintenance).

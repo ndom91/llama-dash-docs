@@ -1,5 +1,11 @@
 {
   "title": "Operations",
   "icon": "Activity",
-  "pages": ["metrics", "retention", "updates", "gpu-monitoring"]
+  "pages": [
+    "metrics",
+    "retention",
+    "database-maintenance",
+    "updates",
+    "gpu-monitoring"
+  ]
 }
