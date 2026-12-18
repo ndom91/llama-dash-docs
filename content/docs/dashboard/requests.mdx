@@ -1,50 +1,49 @@
 ---
 title: Requests
-description: Searchable request history with filters, histogram, and detail.
+description: Find a request, inspect its route and see where the time went.
 ---
 
-The Requests page is a searchable, sortable log of every proxied exchange, with a req/s histogram and filters for routing, attribution, and client host. Each row links to a detail view showing the matched routing rule, attribution metadata, latency, token counts, and estimated cost.
+Use the histogram to narrow the time range, then select a row to inspect a request.
 
-<DocsImage src="/screenshots/requests.png" alt="Requests" />
-
-<DocsImage src="/screenshots/request-details.png" alt="Request detail" />
-
-See [Request logging](/docs/concepts/request-logging) for what is captured and how long it is kept.
+<DocsImage src="/screenshots/requests.png" alt="Request history with filters and a traffic histogram" />
 
 ## Filters
 
-Use the sidebar to narrow the log by:
+Press `/` to search by endpoint, method, model, client, host, end user, session or status code. Search covers metadata only.
 
-- Status: success or errors.
-- Model.
-- API key, including requests with no key.
-- Routed vs unrouted requests.
-- MCP relay rows, which are hidden by default.
-- Client host.
-- Attribution fields: client, end user, and session.
-- Text search across endpoint, method, model, client, host, end user, session, and status code.
+In the sidebar, filter by status, model, API key, routing, host or [attribution](/docs/access-policy/attribution). To exclude one key, uncheck it and leave the others selected. Turn on **Show MCP reqs** to include relay calls.
 
-The search field is debounced and can be focused with `/`. Filters are reflected in the URL, so a filtered view can be shared.
+Share the URL to send someone the same filters and time range.
 
 ## Request table
 
-The table shows time, endpoint, API key, model, status, input tokens, output tokens, cache-read tokens, estimated cost, and duration. Columns collapse on narrower screens, but each row still opens the same detail page.
+The table shows when each request ran, its endpoint, key, model, status, token counts, estimated cost and duration. Select a sortable column heading to change the order.
 
-Keyboard shortcuts:
-
-- `/` focuses search.
-- `j` or `ArrowDown` selects the next row.
-- `k` or `ArrowUp` selects the previous row.
-- `Enter` opens the selected row.
+Use `j` or `↓` to move down, `k` or `↑` to move up and `Enter` to open the selected row.
 
 ## Detail view
 
-The request detail view is the audit trail for a single exchange:
+<DocsImage src="/screenshots/request-details.png" alt="Request details with routing, timing and captured payloads" />
 
-- Summary: method, endpoint, status, stream mode, API key, inferred client, and timestamp.
-- Attribution: client, end user, and session. The session links to its [session history](/docs/dashboard/sessions).
-- Model routing: requested model, served model, rewrite label, matched rule, auth mode, target, and reject reason.
-- Credential injection audit: which stored credential was injected and where, when applicable.
-- Timing: queue, prefill, time to first token, decode, stream close, and total duration when data is available.
-- Payload panes: request/response bodies and headers, subject to privacy settings and retention.
-- Actions: copy curl, copy link, download `.jsonl`, and move to newer/older requests with `H` and `L`.
+Compare the requested and served models, check which rule matched and see which credentials the proxy injected. Select the session ID to open the [conversation](/docs/dashboard/sessions).
+
+Request details can appear while headers and bodies are still loading. If a capture is missing or cut short, check [request logging and retention](/docs/concepts/request-logging). You can copy a curl command or link, or download the request as `.jsonl`.
+
+Press `H` for the next newer inference request or `L` for the next older one.
+
+## Reading the timings
+
+The model server reports **prefill** and **decode**. The proxy measures the rest. These timings overlap, so don’t add them together.
+
+| Reading | What it measures |
+|---|---|
+| Prefill | Time the model server spent processing the prompt |
+| Decode | Time the model server spent generating output |
+| First output | From request start until the proxy sees the first text, reasoning or tool call in the stream |
+| Output span | From the first output the proxy sees to the last |
+| Close | Time between the end marker (such as `[DONE]`) and the end of the response |
+| Total (EOS on streams) | The entire request as seen by the proxy |
+
+The trace shows server timings when available. For streams without them, it uses **first output** and **output span**. A single output event gives a span of zero.
+
+First output includes any queueing and network delays before output reaches the proxy. The proxy can’t isolate queue time. If the model sends reasoning before its answer, first output can be earlier than [time to first token in Chat](/docs/dashboard/playground#chat).

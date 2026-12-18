@@ -1,33 +1,34 @@
 ---
 title: Architecture
-description: One public port, three surfaces, and a clear split of responsibilities.
+description: How llama-dash routes requests, records usage and keeps the dashboard up to date.
 ---
 
-llama-dash sits in front of an inference backend. It exposes one public port with three paths:
+In the bundled Compose setup, clients and operators connect to llama-dash on port `3000`. Only llama-dash needs access to llama-swap on the private network.
 
 ```text
-client ──► llama-dash :3000 ──► inference backend ──► model server procs
-           │
-           ├─ UI      (/)        the dashboard
-           ├─ Admin   (/api/*)   data for the UI
-           └─ Proxy   (/v1/*)    what clients actually hit
+Clients ──► llama-dash :3000 ──► llama-swap :8080 ──► llama.cpp
+                 │
+                 └── SQLite
 ```
-
-In the bundled Compose setup, llama-swap is private to the Compose network. Clients and operators use llama-dash on port `3000`.
 
 ## Responsibilities
 
-| llama-dash owns | The inference backend owns |
-|---|---|
-| Proxy policy, routing, and filters | Local model processes |
-| Authentication and API keys | Loading/unloading models |
-| Request logging and metrics | Running inference |
-| Backend normalization | GGUF / llama.cpp specifics |
-
-llama-dash does not run inference. The selected backend does that job, currently llama-swap over llama.cpp. It is designed for one team operating one machine, not as a multi-tenant service.
+The stack is designed for one team on a single host. llama-dash checks API keys, applies routing rules and records usage. llama-swap manages model processes. llama.cpp runs inference.
 
 ## The three surfaces
 
-- **Proxy (`/v1/*`)**: OpenAI- and Anthropic-compatible requests from clients. See [The proxy](/docs/concepts/proxy).
-- **Admin API (`/api/*`)**: JSON used by the dashboard. Dashboard authentication protects it. See the [admin API reference](/docs/reference/admin-api).
-- **UI (`/`)**: The operator dashboard. See [The dashboard](/docs/dashboard).
+- **[Proxy](/docs/concepts/proxy)** forwards requests from client apps and streams responses as they arrive. Most clients use `/v1/*`.
+- **[Admin API](/docs/reference/admin-api)** serves dashboard data and live updates under `/api/*`. Most routes require a dashboard session.
+- **[Dashboard](/docs/dashboard)** lets operators manage models, inspect requests and monitor the host at `/`.
+
+## How requests reach the dashboard
+
+When a request finishes or the client disconnects, the proxy queues a [log entry](/docs/concepts/request-logging). The client gets the response without waiting for the log write. The server compresses eligible bodies in the background and saves entries in batches. After each commit, it sends live updates to open dashboards.
+
+A worker thread uses a read-only connection to the same SQLite file for searches, usage reports and other expensive queries. This keeps those queries off the thread that forwards inference traffic. Dashboard queries take priority over waiting [Prometheus scrapes](/docs/operations/metrics).
+
+## Background maintenance
+
+The server applies migrations at startup. It fills in missing [daily usage totals](/docs/dashboard/usage#history-and-retention) one day at a time before deleting old inference records.
+
+Every minute, llama-dash checks the [payload budget](/docs/operations/retention#payload-budget). Hourly cleanup shortens older captures and removes expired records in small batches. Daily totals survive cleanup. When the proxy is idle, [incremental vacuum](/docs/dashboard/system#maintenance) can return unused space to disk.

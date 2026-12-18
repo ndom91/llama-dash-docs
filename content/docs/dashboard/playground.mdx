@@ -5,7 +5,7 @@ description: Test chat, speech, image, transcription, and realtime voice against
 
 The Playground tests models directly from the dashboard:
 
-- **Chat** with request / response / timing / events / curl inspector tabs. When upstream llama.cpp timing metadata is present, the timing sidebar shows TTFT, prefill, decode, and stream-close.
+- **Chat** with a live response and a request inspector.
 - **Speech (TTS)** from plain text or a server-extracted article URL (paragraph-chunked), with waveform playback.
 - **Image** and **transcription** testing.
 - **Realtime** voice chat over the `/v1/realtime` WebSocket.
@@ -25,7 +25,9 @@ The chat tab sends through llama-dash using a system API key generated for the d
 - Per-response metrics such as TTFT, tokens per second, and output tokens.
 - Inspector tabs for request, response, timing, events, and a reproducible curl command.
 
-Shortcuts:
+Chat measures **time to first token (TTFT)** from when the browser sends the request until it receives the first answer text. Reasoning can arrive earlier and count as [first output in Requests](/docs/dashboard/requests#reading-the-timings).
+
+**Keyboard shortcuts**
 
 - `Enter` sends.
 - `Shift+Enter` inserts a newline.
