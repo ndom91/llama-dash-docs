@@ -20,7 +20,7 @@ const screens = [
     file: "request-details",
     title: "What took so long?",
     caption:
-      "Check queue time, time to first token and decode time for a single request. Inspect the headers and payload alongside the timings.",
+      "See how long the model spent processing the prompt and generating tokens. For streams, check when the proxy saw the first output.",
   },
   {
     id: "sessions",
