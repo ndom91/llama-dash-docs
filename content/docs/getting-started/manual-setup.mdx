@@ -86,3 +86,36 @@ sudo journalctl -u llama-dash -f
 ```
 
 Open `http://localhost:3000` locally or your configured HTTPS origin, create the first dashboard user, and [connect a client](/docs/getting-started/connect-a-client). To update later, see [Updating](/docs/getting-started/updating).
+
+## Caddy reverse proxy
+
+If Caddy runs on the same host as the systemd service above, add this site to your Caddyfile. Replace `dash.example.com` with your hostname and set `BETTER_AUTH_URL` to the matching origin, such as `https://dash.example.com`. This example uses Caddy's automatic HTTPS. For a LAN host with your own certificate, see the [example Caddyfile](https://github.com/ndom91/llama-dash/blob/main/config/Caddyfile.example).
+
+```text
+dash.example.com {
+    encode /api/* zstd gzip {
+        match {
+            header Content-Type application/json*
+        }
+    }
+
+    reverse_proxy 127.0.0.1:3000 {
+        transport http {
+            read_timeout 10m
+            write_timeout 10m
+        }
+    }
+}
+```
+
+Caddy [compresses](https://caddyserver.com/docs/caddyfile/directives/encode) dashboard JSON with Zstandard or gzip when the client supports it. The rule skips live event streams, session downloads and inference traffic. The production build already includes compressed static assets.
+
+Leave `flush_interval` at its default. Caddy [flushes server-sent events immediately](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy#streaming). Setting `flush_interval -1` keeps upstream requests running after the client disconnects.
+
+Validate the configuration before reloading Caddy.
+
+```bash
+sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
+```
+
+To verify compression, open a large request in the dashboard and inspect the `/api/requests/:id/payloads` response in your browser's Network panel. Look for `Content-Encoding: zstd` or `Content-Encoding: gzip`. Small responses below Caddy's default 512-byte threshold can remain uncompressed.
