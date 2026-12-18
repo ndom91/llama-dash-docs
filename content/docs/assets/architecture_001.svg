@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 596.0189999999999 927.2" width="596.0189999999999" height="927.2">
+<title>How llama-dash routes client requests to llama-swap and external providers</title>
 <style>
   text { font-family: var(--font-sans, system-ui, sans-serif); }
   svg {
