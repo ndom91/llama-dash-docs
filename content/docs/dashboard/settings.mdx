@@ -3,7 +3,7 @@ title: Settings
 description: Appearance and global proxy, privacy, and retention defaults.
 ---
 
-The Settings page covers appearance controls plus global proxy, privacy, and retention defaults. It also exposes immediate request-log pruning and SQLite compaction actions.
+Use Settings to customize the dashboard and choose what the proxy records.
 
 ## Appearance
 
@@ -17,30 +17,36 @@ Passkeys outside localhost require `BETTER_AUTH_URL` to match the public HTTPS o
 
 ## Usage breakdowns
 
-Choose the dimension shown in each of the three [Usage](/docs/dashboard/usage) breakdown panels. The defaults are app, API key, and model; the available options also include status, routing, host, end user, and session.
+Choose the dimension shown in each of the three [Usage](/docs/dashboard/usage) breakdown panels. The defaults are app, API key and model. You can also group by status, routing, host, end user or session.
 
 ## Network proxy
 
 Turn the [agent network proxy](/docs/concepts/network-proxy) on or off and set its allowed ports, idle timeout, and retention. You can also let agents reach private addresses on your network. It's off by default.
 
-## Logging & privacy
+## Logging & Privacy
 
-These settings control what the proxy persists after a request completes:
-
-- **Request bodies** - store forwarded request payloads for request detail inspection.
-- **Response bodies** - store upstream response payloads for debugging. Token usage scanning still works when disabled.
-- **MCP success bodies** - persist snippets for successful MCP relay calls. Disabled by default to reduce database growth.
-- **Max stored body bytes** - full bodies are stored by default. Clear **Store full bodies** to set a limit that truncates persisted request and response bodies. Set it to `0` to store no body text.
-
-Defaults are request-body capture on, response-body capture on, MCP success-body capture off, and full bodies with no byte limit.
+- **Request bodies** and **Response bodies** are on by default. You can turn either off. Token counting continues even with response capture off.
+- **MCP success bodies** is off by default. Enable it to save bodies from successful MCP relay calls.
+- **Max stored body bytes** limits each body when it is first saved. Clear **Store full bodies** to enter a limit. Set it to `0` to skip body text. Headers can still be stored.
 
 ## Retention
 
-Automatic pruning runs hourly. The retention fields control how long llama-dash keeps:
+Under **Logging & Privacy**, choose how long to keep what you captured. All ages start when the request begins.
 
-- Inference rows.
-- Successful MCP relay rows.
-- Failed MCP relay rows.
-- Stored body/header text attached to older rows.
+| Setting | Default | What it controls |
+|---|---|---|
+| Full captures | 3 days | When to shorten large bodies |
+| Preview size per body | 32 KiB | How much of each request and response to keep |
+| Delete bodies and headers | 7 days | When to remove all remaining capture data |
+| Inference rows | 30 days | How long to keep request details. The minimum is 2 days for usage comparisons. |
+| MCP success rows / MCP error rows | 7 / 30 days | How long to keep relay details |
+| Payload budget | 30 GiB | Total space for stored headers and bodies after compression |
 
-Use **Apply retention now** to prune immediately. Use **Compact database** to run SQLite checkpoint and `VACUUM` after deletes so disk space can be reclaimed.
+For previews, set **Delete bodies and headers** higher than **Full captures**. With the defaults, previews last four days.
+
+<Callout type="warn">
+  llama-dash [checks the budget](/docs/operations/retention#payload-budget) every minute.
+  Lowering it can permanently delete captures. Raising it later cannot restore them.
+</Callout>
+
+**Apply retention now** runs the hourly cleanup immediately. **Compact database** rewrites the database and pauses traffic. Check [System → Database](/docs/dashboard/system#maintenance) before compacting.

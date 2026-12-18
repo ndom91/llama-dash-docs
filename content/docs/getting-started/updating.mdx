@@ -3,21 +3,32 @@ title: Updating
 description: Keep llama-dash, llama-swap, and llama.cpp up to date.
 ---
 
-New llama-dash builds are published from the `main` branch. The [System page](/docs/operations/updates) shows when your running commit is behind `main`. Database migrations run automatically when llama-dash starts, so updating means fetching the new version and restarting.
+[System](/docs/operations/updates) shows when your version is behind `main`. llama-dash applies database migrations automatically at startup.
 
-Your data is kept across updates:
+## Before you update
 
-- **`.env`** and **`config/config.yaml`** are ignored by Git, so `git pull` does not overwrite them.
-- **The database** lives in the `llama-dash-data` Docker volume, or at `DATABASE_PATH` (default `data/dash.db`) in a manual setup.
-
-<Callout type="info">
-  Migrations are not reversed when you roll back. Before a large update, stop
-  llama-dash and back up its data directory so you can restore it.
-</Callout>
+1. **Check free disk space.** Migrations that move captures or build search indexes need room for the copy, indexes and SQLite write-ahead log (WAL). The first startup can take longer on a large database.
+2. **Review retention.** Saved age limits carry over. The default [payload budget](/docs/operations/retention#payload-budget) is 30 GiB. If stored captures exceed it, cleanup can remove older captures as early as one minute after startup.
+3. **Back up the database.** Stop llama-dash and copy the entire database directory, including any `-wal` and `-shm` files. Keep this backup until you verify the update. Rolling back the app leaves migrations in place.
 
 ## Docker Compose
 
-Run these commands from your `llama-dash` checkout. Use the Compose file you started with.
+The database lives in the `llama-dash-data` volume. Run these commands from your checkout using the Compose file you started with.
+
+### Backing up the database
+
+Copy the entire `/data` directory while llama-dash is stopped. For NVIDIA, replace `docker-compose.amd.yaml` with `docker-compose.nvidia.yaml`.
+
+```bash
+docker compose -f docker-compose.amd.yaml stop llama-dash
+docker compose -f docker-compose.amd.yaml cp llama-dash:/data ./llama-dash-backup
+```
+
+If you're only making a backup, restart with `docker compose -f docker-compose.amd.yaml start llama-dash`. Otherwise, continue below.
+
+### Update the containers
+
+`git pull` leaves your ignored `.env` and `config/config.yaml` files in place. The last command starts llama-dash again.
 
 <Tabs items={["AMD / Vulkan", "NVIDIA / CUDA"]}>
 
@@ -43,7 +54,7 @@ docker compose -f docker-compose.nvidia.yaml up -d
 
 </Tabs>
 
-- `git pull` updates the Compose files and example config. It can fail if you edited a tracked file such as the Compose file; move local changes into `.env` where possible, or commit them on a local branch.
+- `git pull` updates the Compose files and example config. If you edited a tracked file, save your changes before pulling.
 - `pull` fetches the latest llama-dash image and the latest llama-swap image. llama-swap rebuilds its `unified-*` images nightly from the latest upstream sources, so this also updates `llama-server`.
 - `up -d` recreates only the containers whose image or configuration changed.
 
@@ -55,19 +66,11 @@ To stay on a known llama-dash build, set `LLAMA_DASH_IMAGE_TAG` in `.env` to a [
 
 The llama-swap image tag is set in the Compose file. To pin llama-swap and llama.cpp, replace the floating tag with a fixed one from [llama-swap's image list](https://github.com/mostlygeek/llama-swap/pkgs/container/llama-swap): a release tag such as `unified-cuda13-268`, or a nightly build such as `unified-vulkan-2026-10-31`.
 
-### Backing up the database
-
-The database uses SQLite WAL mode, so copy the whole `/data` directory while llama-dash is stopped:
-
-```bash
-docker compose -f docker-compose.amd.yaml stop llama-dash
-docker compose -f docker-compose.amd.yaml cp llama-dash:/data ./llama-dash-backup
-docker compose -f docker-compose.amd.yaml start llama-dash
-```
-
 ## Manual setup
 
-From your checkout, for example `/opt/llama-dash`:
+Check that your shell and systemd service both use **Node 26+**. Back up the directory containing `data/dash.db` or your configured `DATABASE_PATH` while the service is stopped.
+
+Run these commands from your checkout as the account that owns it.
 
 ```bash
 git pull
@@ -76,11 +79,19 @@ pnpm build
 sudo systemctl restart llama-dash
 ```
 
-Run these as the account that owns the checkout. Check that the service started with `sudo systemctl status llama-dash`. To stay on a specific build, check out that commit instead of pulling `main`.
+Check that the service started with `sudo systemctl status llama-dash`. To stay on a specific build, check out that commit instead of pulling `main`.
 
-To back up the database, stop the service and copy the directory that holds `data/dash.db` (or your `DATABASE_PATH`), including any `-wal` and `-shm` files, before you restart it.
+## After the update
 
-### llama-swap and llama.cpp
+Open [System → Database](/docs/dashboard/system#database). If the WAL grew during migration, use **checkpoint** when traffic is quiet. Never delete the WAL file manually.
+
+If **incremental vacuum** says **enabled**, you're done. If it says **compact to enable**, you can enable automatic space recovery with a one-time rewrite.
+
+1. Verify your backup and allow up to twice the database size in **additional free space**.
+2. Schedule downtime. **Compact** pauses the dashboard and inference proxy for the entire rewrite.
+3. In **System → Database**, choose **compact** and confirm. When it finishes, check that **incremental vacuum** shows **enabled**.
+
+## llama-swap and llama.cpp
 
 In a manual setup, llama-swap and llama.cpp update separately from llama-dash:
 

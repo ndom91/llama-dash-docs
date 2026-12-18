@@ -36,7 +36,10 @@ export default defineConfig({
       prerender: {
         // The dashboard tour links directly to PNGs. Crawling them as pages
         // rewrites the copied binary files as UTF-8 text.
-        filter: ({ path }) => !path.startsWith("/screenshots/"),
+        // Fragment links resolve to the same output file as the page itself.
+        // Concurrent writes can truncate the generated HTML.
+        filter: ({ path }) =>
+          !path.startsWith("/screenshots/") && !path.includes("#"),
       },
       pages: [
         {

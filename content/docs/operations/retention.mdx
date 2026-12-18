@@ -1,48 +1,38 @@
 ---
 title: Log retention
-description: Keep the request log bounded.
+description: See what stays in the request log and when llama-dash removes it.
 ---
 
-An hourly job prunes the request log: old inference rows, short-lived successful MCP-relay rows, longer-lived relay failures, and stale body/header text. This keeps the SQLite file bounded under high-frequency relay traffic.
-
-The Settings page also exposes immediate request-log pruning and SQLite compaction actions. See [Request logging](/docs/concepts/request-logging).
+Choose how long to keep captures and how much space they can use in [Settings → Logging & Privacy](/docs/dashboard/settings#retention). A capture includes the stored headers and bodies for one request and its response.
 
 ## Defaults
 
-The default retention policy is:
+All ages count from the start of the request. Saved settings carry over when you upgrade.
 
-| Data | Default |
-|---|---:|
-| Inference request rows | 30 days |
-| Successful MCP relay rows | 7 days |
-| Failed MCP relay rows | 30 days |
-| Stored body/header text | 3 days |
-| Max stored body bytes | No limit (full bodies) |
-| [Network proxy](/docs/concepts/network-proxy) connection rows | 14 days |
+| Request age | What remains for inference requests |
+|---|---|
+| First 3 days | Originally captured bodies, headers and request details |
+| 3 to 7 days | Up to 32 KiB from the start of each body, plus headers and request details |
+| 7 to 30 days | Request details such as model, status, timing and token counts |
+| After 30 days | Daily usage totals |
 
-Successful MCP relay rows are shorter-lived because relays can be high-frequency and metadata-heavy. Failed relay rows are kept longer to preserve debugging context.
+The preview limit applies separately to the request and response. Smaller bodies stay intact. [Session breakdowns](/docs/dashboard/usage#history-and-retention) need the individual request rows, so they expire with those rows.
 
-Inference request-row retention has a minimum of two days, including for existing one-day settings, so rolling 24-hour usage can be compared with the preceding 24 hours. Body and header retention is independent.
+Successful MCP relay rows expire after **7 days** and failures after **30 days**. Successful calls keep only metadata by default. [Network connections](/docs/concepts/network-proxy) expire after **14 days**.
 
-Daily inference usage rollups remain available after request rows are pruned. Session IDs are not rolled up, so session breakdowns are limited to retained request rows. On startup, historical requests are backfilled into rollups one UTC day at a time; inference deletion waits for backfill to finish, while body and MCP relay cleanup can continue. See [Usage](/docs/dashboard/usage).
+## Payload budget
+
+The default **30 GiB** budget covers stored headers and bodies after compression. The database can be larger because it also holds metadata, indexes and reusable space. SQLite stores its write-ahead log (WAL) separately.
+
+llama-dash checks the budget every minute and during pruning. If captures exceed the budget, it deletes whole captures until they fit, starting with the oldest successes, then the oldest failures. Request details and usage totals survive.
+
+<Callout type="warn">
+  Lowering the budget can permanently delete captures before their age limit.
+  Check **System → Database → payloads · limit** before changing it.
+</Callout>
 
 ## Maintenance schedule
 
-Request-log maintenance starts 60 seconds after process boot, then runs hourly. Each run:
+Pruning starts one minute after startup and runs hourly. Choose **Apply retention now** in Settings to run it sooner. If llama-dash is still building daily usage totals, it waits to delete inference rows. Capture and relay cleanup can continue.
 
-- Deletes old inference rows.
-- Deletes old successful MCP relay rows.
-- Deletes old failed MCP relay rows.
-- Clears request headers, request bodies, response headers, and response bodies from rows older than the body-retention window.
-- Deletes network proxy rows past their retention.
-- Evicts matching entries from the in-memory recent-body cache.
-
-## Manual maintenance
-
-Use [Settings](/docs/dashboard/settings) to:
-
-- Change retention windows.
-- Apply retention immediately.
-- Compact the SQLite database after deletes.
-
-Compaction runs a WAL checkpoint and `VACUUM`. It can reclaim disk space, but it may briefly add database I/O, so run it during a quiet period if the dashboard is handling active traffic.
+SQLite can reuse space freed by pruning. If the file stays large, check [System → Database](/docs/dashboard/system#database) for reusable space and incremental vacuum status.
