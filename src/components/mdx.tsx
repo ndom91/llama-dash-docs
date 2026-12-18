@@ -5,7 +5,7 @@ import defaultMdxComponents from "fumadocs-ui/mdx";
 import type { MDXComponents } from "mdx/types";
 import type { ComponentProps } from "react";
 
-export function DocsImage({ alt, className, ...props }: ComponentProps<"img">) {
+function DocsImage({ alt, className, ...props }: ComponentProps<"img">) {
   const imageAlt = alt ?? "";
 
   return (
@@ -28,7 +28,6 @@ export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
     img: DocsImage,
-    DocsImage,
     Tab,
     Tabs,
     Step,

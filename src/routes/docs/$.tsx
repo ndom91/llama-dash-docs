@@ -34,6 +34,12 @@ export const Route = createFileRoute("/docs/$")({
   loader: async ({ params }) => {
     const slugs = params._splat?.split("/") ?? [];
     const data = await loader({ data: slugs });
+    // Start decoding on link intent without blocking navigation on the image.
+    if (typeof window !== "undefined" && data.leadScreenshot) {
+      const image = new Image();
+      image.src = data.leadScreenshot;
+      void image.decode().catch(() => undefined);
+    }
     await clientLoader.preload(data.path);
     return data;
   },
@@ -48,7 +54,9 @@ const loader = createServerFn({
     const page = source.getPage(slugs);
     if (!page) throw notFound();
 
+    const lead = page.data._exports.leadScreenshot;
     return {
+      leadScreenshot: typeof lead === "string" ? lead : undefined,
       path: page.path,
       markdownUrl: slugsToMarkdownPath(page.slugs).url,
       lastModifiedTime: page.data.lastModified,
