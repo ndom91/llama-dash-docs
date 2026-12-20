@@ -1,21 +1,61 @@
 ---
 title: Inference backends
-description: The capability-driven backend facade and the config.yaml interface.
+description: Choose an inference engine for each model in llama-swap, with a Gufo example.
 ---
 
-llama-dash talks to inference through a backend **facade** (`src/server/inference/*`). The active backend is a singleton that normalizes model lists, running-model state, health, proxy upstream selection, lifecycle actions, logs, and config snippets.
-
-## Capability-driven
-
-Backend support is **capability-driven**: a backend advertises which operations it supports. Unsupported operations return a structured `501`, and the UI hides links or shows direct-navigation fallbacks rather than breaking. This keeps the door open for future runtimes without weakening the current path.
-
-| Backend | Status |
-|---|---|
-| `llama-swap` (llama.cpp) | Implemented |
-| Ollama | Planned |
+llama-dash connects to [llama-swap](https://github.com/mostlygeek/llama-swap). You choose the inference engine **per model** in llama-swap's `config.yaml`. For example, you can serve NemoChonk with Gufo and keep using llama.cpp's `llama-server` for your other models. Clients keep using the same llama-dash URL and API keys.
 
 ## llama-swap
 
-[llama-swap](https://github.com/mostlygeek/llama-swap) fronts llama.cpp models through its OpenAI/Anthropic-compatible `/v1/*` endpoint and a small HTTP control API (running models, unload, logs, health, `/v1/models` including peers).
+llama-swap can start any model server that supports the API your client calls, such as `/v1/chat/completions`. To switch engines, edit the model's entry under `models` in `config.yaml`.
 
-`config.yaml` is the interface between llama-dash and llama-swap — it declares your models and peers. llama-swap watches the file (`-watch-config`, fsnotify) and hot-reloads on change; there is no reload endpoint. See the [config file reference](/docs/reference/configuration-file) for the round-tripping and validation contract.
+- `cmd` is the command llama-swap runs to start the server on demand. Pass `${PORT}` as the listening port so llama-swap can assign a free port at startup.
+- `checkEndpoint` tells llama-swap which path to poll before forwarding requests. Set it if the engine uses a readiness path other than `/health`.
+
+### Run NemoChonk with Gufo
+
+This example uses Gufo's `/ready` endpoint and sets `--served-model-name` to the model ID clients send. Adjust the binary and model paths to match the host or container where llama-swap runs.
+
+```yaml
+models:
+  nemochonk-nano-95b-a7b:
+    name: Mistral 5 Nano Preview (Gufo)
+    capabilities:
+      in: [text]
+      out: [text]
+      tools: true
+      context: 65536
+      reasoning:
+        supported: true
+        efforts: [low, high, max]
+    checkEndpoint: /ready
+    ttl: 900
+    cmd: >-
+      /opt/gufo/bin/gufo serve --host 127.0.0.1 --port ${PORT} llm
+      --served-model-name nemochonk-nano-95b-a7b
+      --model /models/NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf
+      --speculative mtp
+      --mtp-model /models/mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf
+      --context 65536
+      --sessions 1
+      --cache-ram-bytes 4294967296
+      --temperature 1.0
+      --top-p 1.0
+      --top-k 0
+      --min-p 0.005
+```
+
+The `--speculative mtp` and `--mtp-model` flags enable multi-token prediction in Gufo. With `ttl: 900`, llama-swap stops Gufo after 15 minutes of inactivity.
+
+You can edit `config.yaml` in the [config editor](/docs/dashboard/config-editor). With `-watch-config` enabled, llama-swap reloads the file on save. See the [config file reference](/docs/reference/configuration-file) for validation and reload behavior.
+
+## Capability-driven
+
+| llama-dash backend | Status |
+|---|---|
+| `llama-swap` | Implemented |
+| Ollama | Planned |
+
+llama-dash uses llama-swap's OpenAI- and Anthropic-compatible `/v1/*` routes for inference and its HTTP control API to list models and peers, unload models, check health and stream logs.
+
+The backend facade (`src/server/inference/*`) gives llama-dash a common interface for these operations, upstream selection and config snippets. The active backend advertises which operations it supports. The dashboard hides links to unsupported operations and shows a fallback if you navigate to them directly. The API returns a structured `501` response for unsupported operations.

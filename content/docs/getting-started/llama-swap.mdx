@@ -3,10 +3,12 @@ title: llama.cpp & llama-swap
 description: What llama-dash needs from the inference backend, and how much of it you have to set up yourself.
 ---
 
-llama-dash does not run models itself. It sits in front of two upstream projects:
+The standard llama-dash setup uses two upstream projects:
 
 - **[llama.cpp](https://github.com/ggml-org/llama.cpp)** provides `llama-server`, the process that loads a GGUF model and serves inference.
 - **[llama-swap](https://github.com/mostlygeek/llama-swap)** starts and stops `llama-server` processes on demand, based on the models declared in its `config.yaml`.
+
+This guide uses `llama-server`, but you can also [run individual models with a different engine like Gufo](/docs/concepts/inference-backends#run-nemochonk-with-gufo).
 
 llama-dash proxies client requests to llama-swap and reads and edits llama-swap's `config.yaml`. How much of the upstream setup you have to do depends on how you install llama-dash.
 
