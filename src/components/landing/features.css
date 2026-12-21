@@ -322,6 +322,10 @@
     background: var(--green);
     height: 100%;
   }
+  /* Fits "120,000", so the meters above it share a left edge. */
+  .meter-value {
+    min-width: 7ch;
+  }
   .pipeline {
     list-style: none;
     padding: 0;

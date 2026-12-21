@@ -87,7 +87,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 
 function Code({ text }: { text: string }) {
   const pattern =
-    /("[^"\n]*"|\b(?:curl|from|import|const|new|await|print|git|cd|cp|docker|openssl)\b|https?:\/\/[^\s]+)/g;
+    /("[^"\n]*"|\b(?:curl|from|import|const|new|await|print|git|cd|cp|docker|openssl)\b(?!-)|https?:\/\/[^\s]+)/g;
   const output: ReactNode[] = [];
   let offset = 0;
   for (const match of text.matchAll(pattern)) {

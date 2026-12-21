@@ -469,9 +469,14 @@
     column-gap: 22px;
   }
   footer {
-    padding: 28px 0;
+    padding: 14px 0;
     border-top: 1px solid var(--rule);
     color: var(--secondary);
+  }
+  footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
   footer .ld-mark {
     font-size: 19px;

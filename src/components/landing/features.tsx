@@ -341,7 +341,7 @@ function Meter({ value, max }: { value: number; max: number }) {
       <span className="meter" aria-hidden="true">
         <i style={{ width: `${(value / max) * 100}%` }} />
       </span>
-      {value.toLocaleString("en-US")}
+      <span className="meter-value">{value.toLocaleString("en-US")}</span>
     </>
   );
 }
