@@ -57,8 +57,14 @@ console.log(reply.choices[0].message.content);`,
 }`,
 };
 
+const announcements = {
+  Copy: "",
+  Copied: "Copied to clipboard",
+  Failed: "Copy failed",
+};
+
 function CopyButton({ text, label }: { text: string; label: string }) {
-  const [status, setStatus] = useState("Copy");
+  const [status, setStatus] = useState<keyof typeof announcements>("Copy");
   useEffect(() => {
     if (status === "Copy") return;
     const timer = setTimeout(() => setStatus("Copy"), 1800);
@@ -73,15 +79,21 @@ function CopyButton({ text, label }: { text: string; label: string }) {
     }
   }
   return (
-    <button
-      type="button"
-      data-copy={label}
-      onClick={copy}
-      aria-label={`Copy ${label}`}
-    >
-      {status === "Copied" ? <Check /> : <Copy />}
-      <span aria-live="polite">{status}</span>
-    </button>
+    <>
+      <button
+        type="button"
+        data-copy={label}
+        onClick={copy}
+        aria-label={`Copy ${label}`}
+      >
+        {status === "Copied" ? <Check /> : <Copy />}
+        <span>{status}</span>
+      </button>
+      {/* The button's fixed label hides its text from screen readers. */}
+      <span className="sr-only" role="status">
+        {announcements[status]}
+      </span>
+    </>
   );
 }
 

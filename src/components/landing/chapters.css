@@ -32,6 +32,9 @@
   .chapter :where(p) a {
     color: var(--mark);
     font-weight: 550;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
   }
   .chapter :where(p) a:hover {
     color: var(--action);
@@ -493,9 +496,6 @@
       padding: 16px 12px;
       font-size: 12px;
     }
-    .snippet pre {
-      font-size: clamp(10px, 2.85vw, 12px);
-    }
     .shell pre {
       padding-inline: 12px;
     }
@@ -517,10 +517,6 @@
     .client-options {
       column-gap: 10px;
     }
-    .chapter .views button,
-    .chapter .toolbar button {
-      font-size: 11px;
-    }
     .toolbar {
       padding: 0 8px;
     }
@@ -540,7 +536,6 @@
       font-size: 12px;
     }
     footer {
-      font-size: 11px;
       gap: 6px;
     }
   }

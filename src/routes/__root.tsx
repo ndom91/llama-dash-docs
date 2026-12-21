@@ -7,9 +7,11 @@ import {
 } from "@tanstack/react-router";
 import { useTheme } from "fumadocs-ui/provider/base";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
-import SearchDialog from "@/components/search";
-import { appName } from "@/lib/shared";
+import { lazy } from "react";
+import { appName, siteUrl } from "@/lib/shared";
 import appCss from "@/styles/app.css?url";
+
+const SearchDialog = lazy(() => import("@/components/search"));
 
 export const Route = createRootRoute({
   head: () => ({
@@ -28,6 +30,16 @@ export const Route = createRootRoute({
       {
         title: appName,
       },
+      { property: "og:site_name", content: appName },
+      { property: "og:type", content: "website" },
+      { property: "og:image", content: `${siteUrl}/og.png` },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      {
+        property: "og:image:alt",
+        content: "llama-dash: one gateway for your LLM stack",
+      },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
@@ -82,7 +94,7 @@ function RootComponent() {
         <HeadContent />
       </head>
       <body className="flex flex-col min-h-screen">
-        <RootProvider search={{ SearchDialog }}>
+        <RootProvider search={{ SearchDialog, preload: false }}>
           <ThemeColor />
           <Outlet />
         </RootProvider>

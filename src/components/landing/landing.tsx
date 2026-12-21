@@ -46,13 +46,16 @@ function Navigation() {
 export function LandingPage() {
   return (
     <div className="ld-root" id="top">
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
       <Navigation />
-      <main className="wrap">
+      <main className="wrap" id="main" tabIndex={-1}>
         <Stack />
         <Features />
         <Tour />
-        <Clients />
         <Install />
+        <Clients />
         <section className="project">
           <div>
             <h2>

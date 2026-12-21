@@ -50,7 +50,7 @@ export function Tour() {
   const navigate = useNavigate();
   const active =
     screens.find(({ id }) => hydrated && id === hash) ?? screens[0];
-  const image = `/screenshots/${active.file}${dark ? "" : "_light"}.png`;
+  const image = `/screenshots/${active.file}${dark ? "" : "_light"}`;
   return (
     <section className="chapter" id="tour" aria-label="Dashboard tour">
       <div className="tour-heading">
@@ -82,16 +82,22 @@ export function Tour() {
       </div>
       <div className="preview">
         <a
-          href={image}
+          href={`${image}.png`}
           target="_blank"
           rel="noopener"
           aria-label={`Open full-size ${active.label} screenshot`}
         >
-          <img
-            loading="lazy"
-            src={image}
-            alt={`llama-dash · ${active.label}`}
-          />
+          <picture>
+            <source
+              media="(max-width: 540px)"
+              srcSet={`${image}_mobile.webp`}
+            />
+            <img
+              loading="lazy"
+              src={`${image}.webp`}
+              alt={`llama-dash · ${active.label}`}
+            />
+          </picture>
           <span>
             <Expand />
           </span>

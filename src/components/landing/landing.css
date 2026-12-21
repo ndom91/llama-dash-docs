@@ -150,6 +150,23 @@
     outline: 2px solid var(--mark);
     outline-offset: 4px;
   }
+  main:focus {
+    outline: none;
+  }
+  .skip {
+    position: absolute;
+    z-index: 1;
+    top: 12px;
+    left: 12px;
+    padding: 12px 18px;
+    border-radius: 5px;
+    background: var(--primary);
+    color: var(--on-primary);
+    font: 510 15px var(--mono);
+  }
+  .skip:not(:focus) {
+    clip-path: inset(50%);
+  }
   .wrap {
     width: min(87%, 1320px);
     margin: auto;
@@ -578,7 +595,7 @@
       padding: 0;
     }
     .preview img {
-      aspect-ratio: 1.37;
+      aspect-ratio: 420 / 287;
     }
     .drawing {
       background: none;
@@ -619,7 +636,6 @@
       display: none;
     }
     footer {
-      font-size: 11px;
       gap: 10px;
     }
   }
@@ -637,9 +653,6 @@
     }
     figcaption fieldset {
       gap: 13px;
-    }
-    .jump a {
-      font-size: 10px;
     }
     .project-links {
       column-gap: 9px;

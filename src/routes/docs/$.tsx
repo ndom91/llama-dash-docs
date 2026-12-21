@@ -1,33 +1,12 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { staticFunctionMiddleware } from "@tanstack/start-static-server-functions";
-import browserCollections from "collections/browser";
 import { useFumadocsLoader } from "fumadocs-core/source/client";
-import type { TOCItemType } from "fumadocs-core/toc";
 import { DocsLayout } from "fumadocs-ui/layouts/glass";
-import {
-  DocsBody,
-  DocsDescription,
-  DocsPage,
-  DocsTitle,
-  MarkdownCopyButton,
-  PageLastUpdate,
-  ViewOptionsPopover,
-} from "fumadocs-ui/layouts/glass/page";
-import { type ComponentType, Suspense } from "react";
-import { useMDXComponents } from "@/components/mdx";
+import { Suspense } from "react";
+import { clientLoader } from "@/components/docs-content";
 import { baseOptions } from "@/lib/layout.shared";
-import { gitConfig } from "@/lib/shared";
 import { slugsToMarkdownPath, source } from "@/lib/source";
-
-type DocsFrontmatter = {
-  title: string;
-  description?: string;
-};
-
-type MDXContent = ComponentType<{
-  components?: ReturnType<typeof useMDXComponents>;
-}>;
 
 export const Route = createFileRoute("/docs/$")({
   component: Page,
@@ -40,7 +19,10 @@ export const Route = createFileRoute("/docs/$")({
       image.src = data.leadScreenshot;
       void image.decode().catch(() => undefined);
     }
-    await clientLoader.preload(data.path);
+    // Loaders ship in the main bundle. A static import here would add the docs
+    // UI to every page, including the homepage.
+    const docsContent = await import("@/components/docs-content");
+    await docsContent.clientLoader.preload(data.path);
     return data;
   },
 });
@@ -63,68 +45,6 @@ const loader = createServerFn({
       pageTree: await source.serializePageTree(source.getPageTree()),
     };
   });
-
-const clientLoader = browserCollections.docs.createClientLoader({
-  component(
-    { toc, frontmatter, default: MDX },
-    {
-      markdownUrl,
-      path,
-      lastModifiedTime,
-    }: {
-      markdownUrl: string;
-      path: string;
-      lastModifiedTime: Date | undefined;
-    },
-  ) {
-    return (
-      <DocsPageContent
-        toc={toc}
-        frontmatter={frontmatter}
-        MDX={MDX}
-        markdownUrl={markdownUrl}
-        path={path}
-        lastModifiedTime={lastModifiedTime}
-      />
-    );
-  },
-});
-
-function DocsPageContent({
-  toc,
-  frontmatter,
-  MDX,
-  markdownUrl,
-  path,
-  lastModifiedTime,
-}: {
-  toc: TOCItemType[];
-  frontmatter: DocsFrontmatter;
-  MDX: MDXContent;
-  markdownUrl: string;
-  path: string;
-  lastModifiedTime: Date | undefined;
-}) {
-  const mdxComponents = useMDXComponents();
-
-  return (
-    <DocsPage toc={toc}>
-      <DocsTitle>{frontmatter.title}</DocsTitle>
-      <DocsDescription>{frontmatter.description}</DocsDescription>
-      <div className="flex flex-row gap-2 items-center border-b -mt-4 pb-6">
-        <MarkdownCopyButton markdownUrl={markdownUrl} />
-        <ViewOptionsPopover
-          markdownUrl={markdownUrl}
-          githubUrl={`https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/content/docs/${path}`}
-        />
-      </div>
-      <DocsBody>
-        <MDX components={mdxComponents} />
-      </DocsBody>
-      {lastModifiedTime && <PageLastUpdate date={lastModifiedTime} />}
-    </DocsPage>
-  );
-}
 
 function Page() {
   const { pageTree, path, markdownUrl, lastModifiedTime } = useFumadocsLoader(

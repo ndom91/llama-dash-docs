@@ -1,17 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LandingPage } from "@/components/landing/landing";
+import { siteUrl } from "@/lib/shared";
+
+const title = "llama-dash — self-hosted inference gateway";
+const description =
+  "One UI for model state, request history, API keys, routing rules, and proxy metrics — fronting llama-swap and any OpenAI- or Anthropic-compatible upstream.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      {
-        title: "llama-dash — self-hosted inference gateway",
-      },
-      {
-        name: "description",
-        content:
-          "One UI for model state, request history, API keys, routing rules, and proxy metrics — fronting llama-swap and any OpenAI- or Anthropic-compatible upstream.",
-      },
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:url", content: `${siteUrl}/` },
     ],
   }),
   component: Home,

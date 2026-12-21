@@ -37,7 +37,7 @@
     border-bottom: 1px solid var(--divider);
   }
   .feature h2 {
-    font-size: clamp(39px, 4vw, 68px);
+    font-size: clamp(34px, 3.3vw, 56px);
     font-weight: 550;
     letter-spacing: -0.04em;
     line-height: 1.04;
@@ -55,13 +55,12 @@
     text-wrap: pretty;
     max-width: 44ch;
   }
-  .feature strong {
-    font-weight: 530;
-    display: block;
-    margin-bottom: 8px;
-    color: var(--ink);
+  .feature .feature-name {
+    font: 500 14px var(--mono);
+    letter-spacing: 0;
+    color: var(--mark);
+    margin: 0 0 14px;
   }
-
   .drawing {
     padding: 26px 30px;
   }
@@ -81,7 +80,7 @@
   }
   .caption span {
     margin-left: auto;
-    font-size: 0.88em;
+    font-size: max(12px, 0.88em);
     font-weight: 400;
     color: var(--secondary);
   }
@@ -177,7 +176,7 @@
     justify-content: space-between;
     padding: 7px 22px 14px;
     color: var(--secondary);
-    font-size: 0.84em;
+    font-size: max(12px, 0.84em);
   }
   .records button,
   .pipeline li {
@@ -232,7 +231,7 @@
     border-top: 1px solid var(--divider);
   }
   .stats dt {
-    font-size: 0.87em;
+    font-size: max(12px, 0.87em);
     margin-bottom: 4px;
   }
   .stats dd {
@@ -249,7 +248,7 @@
     color: var(--mark);
     padding: 6px 10px;
     background: var(--selected);
-    font-size: 0.93em;
+    font-size: max(12px, 0.93em);
     border: 1px solid currentColor;
   }
   .net-diagram i {
@@ -371,15 +370,68 @@
       gap: 20px;
     }
   }
+  /* Wider screens vary the layout so the five features don't read as one list. */
+  @media (min-width: 861px) {
+    #features {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    #features > * {
+      grid-column: 1 / -1;
+    }
+    .flip .feature-copy {
+      order: 1;
+    }
+    .flip {
+      grid-template-columns: minmax(0, 56fr) minmax(0, 37fr);
+    }
+    .wide {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 40px;
+    }
+    .wide .feature-copy {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7%;
+      align-items: end;
+    }
+    .wide .feature-copy p:not(.feature-name) {
+      margin-top: 0;
+      max-width: 56ch;
+    }
+    .wide .stats,
+    #network.wide .records button {
+      grid-template-columns: 1.6fr 1fr 1fr 1fr;
+      gap: 12px;
+    }
+    .wide .records button b:last-child {
+      text-align: left;
+    }
+    /* Subgrid lines up the paired demos when one description runs longer. */
+    #features > .half {
+      grid-column: auto;
+      grid-row: span 2;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: subgrid;
+      gap: 32px;
+      align-items: start;
+      padding-right: 3.5vw;
+    }
+    #features > .half + .half {
+      padding-inline: 3.5vw 0;
+      border-left: 1px solid var(--divider);
+    }
+    .half .drawing {
+      padding: 0;
+      background: none;
+    }
+  }
   @media (min-width: 861px) and (max-width: 1010px) {
-    .specimen {
-      font-size: 11px;
+    .split .stats {
+      grid-template-columns: 1fr 1fr;
     }
     .drawing {
       padding: 0;
-    }
-    .feature h2 {
-      font-size: 36px;
     }
     .records button {
       gap: 5px;
@@ -428,25 +480,16 @@
   }
   @media (max-width: 540px) {
     .feature h2 {
-      font-size: 36px;
+      font-size: 32px;
     }
     .caption {
       padding: 12px 14px;
       font-size: 12px;
       gap: 8px;
     }
-    .specimen {
-      font-size: 11px;
-    }
     .stats {
       grid-template-columns: 1fr 1fr;
       row-gap: 14px;
-    }
-    .stats dt {
-      font-size: 10px;
-    }
-    .stats dd {
-      font-size: 12px;
     }
     .records time,
     #network .records button > span:nth-child(3) {
@@ -461,12 +504,10 @@
     .records button {
       padding-inline: 10px;
       gap: 6px;
-      font-size: 11px;
     }
     .net-diagram {
       padding: 24px 10px;
       gap: 5px;
-      font-size: 10px;
     }
     .net-diagram b {
       padding: 5px;
@@ -496,29 +537,47 @@
     }
   }
   @media (max-width: 380px) {
-    .jump a {
-      font-size: 11px;
-    }
     .jump svg {
-      width: 15px;
-    }
-    .specimen {
-      font-size: 10px;
-    }
-    .feature .doclink {
-      font-size: 12px;
-    }
-    .records button {
-      font-size: 10px;
-    }
-    .net-diagram {
-      font-size: 10px;
+      display: none;
     }
     .key-config dd {
       gap: 6px;
     }
     .meter {
       width: 46px;
+    }
+  }
+  /* The smallest phones drop a column to keep the text at 12px. */
+  @media (max-width: 350px) {
+    #history .records button {
+      grid-template-columns: 1fr 7ch;
+    }
+    #history .records button > span,
+    #network .records button > b:last-child {
+      display: none;
+    }
+    #network .records button {
+      grid-template-columns: 1fr 6ch;
+    }
+    .net-diagram {
+      flex-direction: column;
+    }
+    .net-diagram i {
+      flex: none;
+      height: 18px;
+      border-top: 0;
+      border-left: 1px dashed var(--mark);
+    }
+    .net-diagram i:after {
+      right: -3px;
+      top: 10px;
+      transform: rotate(135deg);
+    }
+    .net-diagram.blocked i:last-of-type:after {
+      width: 9px;
+      height: 2px;
+      right: -4px;
+      top: 16px;
     }
   }
 }
