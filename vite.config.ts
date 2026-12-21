@@ -23,9 +23,7 @@ export default defineConfig({
         // instead of our landing page. We give the mask a query string: it
         // still resolves to the index route (pathname "/") for the required 200
         // response, but its de-dup key ("/?spa-shell") differs from "/", so the
-        // index route prerenders its real content AND the shell is still
-        // written to _shell.html (the shell's outputPath is independent of
-        // maskPath), keeping serve.json's SPA fallback rewrite valid.
+        // index route prerenders its real content.
         maskPath: "/?spa-shell",
         prerender: {
           enabled: true,
@@ -45,6 +43,11 @@ export default defineConfig({
         {
           path: "/",
           prerender: { enabled: true, outputPath: "/index.html" },
+        },
+        {
+          // Hosts serve this file, with a 404 status, for any unknown URL.
+          path: "/404",
+          prerender: { enabled: true, outputPath: "/404.html" },
         },
         {
           path: "/docs",

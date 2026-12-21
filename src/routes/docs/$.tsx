@@ -12,7 +12,12 @@ export const Route = createFileRoute("/docs/$")({
   component: Page,
   loader: async ({ params }) => {
     const slugs = params._splat?.split("/") ?? [];
-    const data = await loader({ data: slugs });
+    const data = await loader({ data: slugs }).catch((error: unknown) => {
+      // Page data is prerendered JSON. A missing page gets the HTML 404 page
+      // instead, which fails to parse.
+      if (error instanceof SyntaxError) throw notFound();
+      throw error;
+    });
     // Start decoding on link intent without blocking navigation on the image.
     if (typeof window !== "undefined" && data.leadScreenshot) {
       const image = new Image();

@@ -1,0 +1,114 @@
+.not-found {
+  min-height: 100vh;
+
+  .hero {
+    padding-block: clamp(28px, 3vw, 48px);
+  }
+  figure {
+    max-width: 560px;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .missing {
+    display: block;
+    margin-bottom: 20px;
+    font-size: 15px;
+    color: var(--mark);
+    overflow-wrap: anywhere;
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    column-gap: 18px;
+    font: 13px var(--mono);
+    color: var(--secondary);
+  }
+  figcaption button {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+  figcaption button:before {
+    display: none;
+  }
+
+  /* The class prefix outranks the board styles in landing.css. */
+  #machine .llama {
+    stroke: #152019;
+    stroke-width: 1.8;
+  }
+  #machine .llama:hover {
+    transform: none;
+  }
+  #machine .llama text {
+    font: 700 16.5px var(--mono);
+    text-anchor: middle;
+    fill: #08210f;
+  }
+  .shadow {
+    fill: #000;
+    stroke: none;
+    opacity: 0.28;
+  }
+  .cable path {
+    stroke-width: 8;
+    stroke-linecap: round;
+  }
+  .cable path + path {
+    stroke: var(--brand);
+    stroke-width: 5;
+  }
+  .cable .frays {
+    stroke-width: 1.6;
+  }
+  .cable .plug {
+    fill: #a6b0ae;
+    stroke: #152019;
+    stroke-width: 1.5;
+  }
+  .spit {
+    fill: var(--brand);
+    stroke: #152019;
+    transform-box: fill-box;
+    transform-origin: center;
+    pointer-events: none;
+    animation: not-found-spit 0.9s linear forwards;
+  }
+  .chew {
+    animation: not-found-chew 0.9s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chew {
+      animation: none;
+    }
+    .spit {
+      display: none;
+    }
+  }
+}
+
+@keyframes not-found-chew {
+  50% {
+    transform: translate(2px, 4px);
+  }
+}
+@keyframes not-found-spit {
+  0% {
+    transform: none;
+  }
+  25% {
+    transform: translate(-70px, -34px) rotate(-100deg);
+  }
+  50% {
+    transform: translate(-140px, -10px) rotate(-200deg);
+  }
+  75% {
+    transform: translate(-200px, 90px) rotate(-300deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-250px, 250px) rotate(-400deg);
+    opacity: 0;
+  }
+}

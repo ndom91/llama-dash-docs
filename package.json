@@ -19,7 +19,7 @@
   "scripts": {
     "dev": "vite dev",
     "build": "NITRO_PRESET=node-server vite build",
-    "start": "serve .output/public --config ../../serve.json",
+    "start": "serve .output/public",
     "preview": "vite preview",
     "preview:cf": "pnpm build && wrangler dev",
     "deploy": "pnpm build && wrangler deploy",

@@ -6,17 +6,15 @@ export function DocsLink({
   path = "",
   children,
   plain = false,
+  className = plain ? undefined : "doclink",
 }: {
   path?: string;
   children: ReactNode;
   plain?: boolean;
+  className?: string;
 }) {
   return (
-    <Link
-      to="/docs/$"
-      params={{ _splat: path }}
-      className={plain ? undefined : "doclink"}
-    >
+    <Link to="/docs/$" params={{ _splat: path }} className={className}>
       {children}
       {!plain && <ArrowRight />}
     </Link>

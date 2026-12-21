@@ -1,47 +1,14 @@
-import { useTheme } from "fumadocs-ui/provider/base";
-import { ArrowRight, Moon, Sun } from "lucide-react";
-import { GitHubIcon, githubUrl } from "@/components/github";
+import { ArrowRight } from "lucide-react";
+import { githubUrl } from "@/components/github";
 import { Logo } from "@/components/logo";
 import { Features } from "./features";
 import { Rack } from "./illustrations";
 import { DocsLink } from "./links";
+import { Navigation } from "./navigation";
 import { Clients, Install } from "./setup";
 import { Stack } from "./stack";
 import { Tour } from "./tour";
 import "./landing.css";
-
-function Navigation() {
-  const { resolvedTheme, setTheme } = useTheme();
-  return (
-    <nav className="wrap" aria-label="Main">
-      <a className="brand" href="#top" aria-label="llama-dash home">
-        <Logo />
-        <span className="name">llama-dash</span>
-      </a>
-      <a className="hide" href="#features">
-        Features
-      </a>
-      <a className="hide" href="#tour">
-        Screenshots
-      </a>
-      <DocsLink plain>Docs</DocsLink>
-      <a className="github" href={githubUrl} aria-label="GitHub">
-        <GitHubIcon />
-        <span>GitHub</span>
-        <ArrowRight />
-      </a>
-      <button
-        type="button"
-        className="switch"
-        aria-label="Toggle color theme"
-        onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-      >
-        <Moon className="moon" />
-        <Sun className="sun" />
-      </button>
-    </nav>
-  );
-}
 
 export function LandingPage() {
   return (

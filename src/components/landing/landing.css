@@ -317,8 +317,10 @@
     height: auto;
     overflow: visible;
   }
-  #machine .unit {
+  #machine .selectable {
     cursor: pointer;
+  }
+  #machine .unit {
     color: var(--outline);
     transition: transform var(--motion, 0.25s) cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -375,7 +377,7 @@
     stroke: #6beaa9;
   }
   @media (hover: hover) {
-    #machine .unit:hover {
+    #machine .selectable:hover {
       transform: translateY(-6px);
     }
   }
