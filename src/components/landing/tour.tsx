@@ -8,7 +8,7 @@ const screens = [
     id: "models",
     label: "Models",
     icon: Boxes,
-    file: "dashboard_001",
+    file: "dashboard",
     title: "Which models are loaded?",
     caption:
       "See when each model entered memory and when it last handled a request. Open Models to unload one and free up space.",
@@ -26,7 +26,7 @@ const screens = [
     id: "sessions",
     label: "Sessions",
     icon: MessagesSquare,
-    file: "session_history_001",
+    file: "sessions",
     title: "What did the agent do?",
     caption:
       "Follow a session from the first prompt to the last response. Each tool call sits next to its result in the transcript.",
@@ -35,7 +35,7 @@ const screens = [
     id: "system",
     label: "System",
     icon: Activity,
-    file: "system_001",
+    file: "system",
     title: "Is the GPU maxed out?",
     caption:
       "Compare GPU utilization, memory, temperature and power over time on the host running llama-dash.",

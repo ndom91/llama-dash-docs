@@ -70,7 +70,7 @@
         <h2>${f.title}<span>.</span></h2>
         <p><strong>${f.lead}</strong> ${f.body}</p>
         <div class="feature-links"><a class="doclink" href="${docs + f.path}">${f.link} ${icon("arrow")}</a>
-        ${f.id === "history" || f.id === "rules" ? `<a href="../../public/screenshots/${f.id === "history" ? "requests" : "policies_2"}.png" target="_blank" rel="noopener">Screenshot ↗</a>` : ""}</div>
+        ${f.id === "history" || f.id === "rules" ? `<a href="../../public/screenshots/${f.id === "history" ? "requests" : "policies"}.png" target="_blank" rel="noopener">Screenshot ↗</a>` : ""}</div>
       </div>
       <div class="drawing"><div class="specimen">
         <div class="caption">${icon(f.id)}${f.label}<span>Example</span></div>

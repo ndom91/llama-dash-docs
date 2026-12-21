@@ -7,17 +7,17 @@
       "Check queue time, time to first token and decode time for a single request. Inspect the headers and payload alongside the timings.",
     ],
     sessions: [
-      "session_history_001",
+      "sessions",
       "What did the agent do?",
       "Follow a session from the first prompt to the last response. Each tool call sits next to its result in the transcript.",
     ],
     models: [
-      "dashboard_001",
+      "dashboard",
       "Which models are loaded?",
       "See when each model entered memory and when it last handled a request. Open Models to unload one and free up space.",
     ],
     system: [
-      "system_001",
+      "system",
       "Is the GPU maxed out?",
       "Compare GPU utilization, memory, temperature and power over time on the host running llama-dash.",
     ],

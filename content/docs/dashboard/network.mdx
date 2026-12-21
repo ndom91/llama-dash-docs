@@ -5,6 +5,8 @@ description: Every HTTPS connection your agents opened through the network proxy
 
 The Network page lists the connections logged by the [agent network proxy](/docs/concepts/network-proxy). Open it from the sidebar or press `g` `w`.
 
+![Network page with tunnel totals, an outcome chart and the connection log](/screenshots/network.png)
+
 ## Getting started
 
 If the proxy is off, the page offers a switch to turn it on and the environment variables to give your agent. Once it's on, the page waits for the first connection and shows a `curl` command to test with.
@@ -28,6 +30,8 @@ Each row shows when the connection happened, which key opened it, where it went,
 Use `j` and `k` to move, `Enter` to open a row, and `Esc` to close it.
 
 ## Details
+
+![Connection details open beside the log, with timing, bytes and related connections](/screenshots/network-details.png)
 
 Opening a row shows a side panel with timing, bytes, and connection details. If something went wrong, a **Why** box explains it in plain language, like which allowed ports were missing or why an address counts as private, and links to the fix.
 
