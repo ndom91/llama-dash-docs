@@ -32,7 +32,8 @@
     display: grid;
     grid-template-columns: minmax(0, 37fr) minmax(0, 56fr);
     gap: 7%;
-    align-items: center;
+    /* Keeps the copy still when a demo changes height. */
+    align-items: start;
     padding: clamp(54px, 5.3vw, 90px) 0;
     border-bottom: 1px solid var(--divider);
   }

@@ -160,6 +160,7 @@
     margin-top: 32px;
     display: grid;
     grid-template-columns: 1fr 1.65fr auto;
+    align-items: baseline;
     gap: 5%;
   }
   .tour-info h3 {
@@ -182,6 +183,9 @@
     grid-template-columns: minmax(0, 40fr) minmax(0, 54fr);
     gap: 6%;
     align-items: center;
+  }
+  #clients {
+    align-items: start;
   }
   .cable {
     width: min(310px, 95%);

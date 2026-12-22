@@ -443,7 +443,7 @@
   .explain {
     display: grid;
     grid-template-columns: 1fr 1.8fr auto;
-    align-items: center;
+    align-items: baseline;
     gap: 5%;
     border-top: 1px solid var(--rule);
     padding: 36px 0;
