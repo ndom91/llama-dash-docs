@@ -1,6 +1,7 @@
 {
   "title": "Access & policy",
   "icon": "ShieldCheck",
+  "defaultOpen": false,
   "pages": [
     "authentication",
     "api-keys",

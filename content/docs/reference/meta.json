@@ -1,6 +1,7 @@
 {
   "title": "Reference",
   "icon": "BookText",
+  "defaultOpen": false,
   "pages": [
     "environment-variables",
     "configuration-file",

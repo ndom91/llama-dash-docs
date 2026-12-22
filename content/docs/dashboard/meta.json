@@ -1,6 +1,7 @@
 {
   "title": "Dashboard",
   "icon": "LayoutDashboard",
+  "defaultOpen": false,
   "pages": [
     "index",
     "models",

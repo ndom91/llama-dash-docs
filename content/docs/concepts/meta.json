@@ -1,6 +1,7 @@
 {
   "title": "How it works",
   "icon": "Workflow",
+  "defaultOpen": false,
   "pages": [
     "architecture",
     "proxy",
