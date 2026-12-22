@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { DocsLink } from "./links";
+import { SlidingTabs } from "./sliding-tabs";
 
 const entries = [
   {
@@ -363,7 +364,11 @@ function KeySettings() {
   const [selected, select] = useState(keys[0]);
   return (
     <>
-      <fieldset className="presets" aria-label="Inspect a sample key">
+      <SlidingTabs
+        className="presets"
+        label="Inspect a sample key"
+        selected={selected.name}
+      >
         {keys.map((k) => (
           <button
             type="button"
@@ -374,7 +379,7 @@ function KeySettings() {
             {k.name}
           </button>
         ))}
-      </fieldset>
+      </SlidingTabs>
       <Details
         className="key-config"
         values={{
@@ -391,7 +396,11 @@ function RoutingRules() {
   const [selected, select] = useState(routes[0]);
   return (
     <>
-      <fieldset className="presets" aria-label="Try a requested model">
+      <SlidingTabs
+        className="presets"
+        label="Try a requested model"
+        selected={selected.model}
+      >
         {routes.map((r) => (
           <button
             key={r.model}
@@ -402,7 +411,7 @@ function RoutingRules() {
             {r.model}
           </button>
         ))}
-      </fieldset>
+      </SlidingTabs>
       <ol className="pipeline">
         {routes.map((r, i) => (
           <li key={r.model} className={selected === r ? "hit" : undefined}>

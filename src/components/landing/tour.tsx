@@ -1,7 +1,10 @@
 import { useHydrated, useLocation, useNavigate } from "@tanstack/react-router";
 import { useTheme } from "fumadocs-ui/provider/base";
 import { Activity, Boxes, Expand, History, MessagesSquare } from "lucide-react";
+import { Fragment, useState } from "react";
 import { DocsLink } from "./links";
+import { SlidingTabs } from "./sliding-tabs";
+import { useSwapClass } from "./use-swap-class";
 
 const screens = [
   {
@@ -42,6 +45,71 @@ const screens = [
   },
 ];
 
+/** Fades to a new screenshot once it loads, over the last one that did. */
+function Screenshot({
+  file,
+  alt,
+  dark,
+  fade,
+}: {
+  file: string;
+  alt: string;
+  dark: boolean;
+  fade: boolean;
+}) {
+  const [layers, setLayers] = useState<{
+    current: string;
+    loaded: boolean;
+    previous?: string;
+  }>({ current: file, loaded: false });
+  const { current, loaded, previous } = layers;
+  if (current !== file) {
+    let behind = loaded ? current : previous;
+    if (behind === file) behind = undefined;
+    setLayers({
+      current: file,
+      // Returning mid-fade reuses an image that won't fire another load event.
+      loaded: file === previous,
+      previous: fade ? behind : undefined,
+    });
+  }
+  const reveal = () =>
+    setLayers((state) =>
+      state.current === file && !state.loaded
+        ? { ...state, loaded: true }
+        : state,
+    );
+  return [previous, current].map((name) => {
+    if (!name) return null;
+    const active = name === current;
+    const image = `/screenshots/${name}${dark ? "" : "_light"}`;
+    const phase = previous && (loaded ? "entering" : "loading");
+    return (
+      // Keyed by screenshot, so a theme change swaps the source in place.
+      <picture
+        key={name}
+        data-state={active ? phase : undefined}
+        onAnimationEnd={() =>
+          setLayers((state) => ({ ...state, previous: undefined }))
+        }
+      >
+        <source media="(max-width: 540px)" srcSet={`${image}_mobile.webp`} />
+        <img
+          // Images can finish before hydration, which misses their load event.
+          ref={(img) => {
+            if (active && img?.complete && img.naturalWidth) reveal();
+          }}
+          loading="lazy"
+          src={`${image}.webp`}
+          alt={active ? alt : ""}
+          onLoad={active ? reveal : undefined}
+          onError={active ? reveal : undefined}
+        />
+      </picture>
+    );
+  });
+}
+
 export function Tour() {
   const { resolvedTheme } = useTheme();
   const hydrated = useHydrated();
@@ -50,14 +118,19 @@ export function Tour() {
   const navigate = useNavigate();
   const active =
     screens.find(({ id }) => hydrated && id === hash) ?? screens[0];
-  const image = `/screenshots/${active.file}${dark ? "" : "_light"}`;
+  const selected = hydrated ? active.id : undefined;
+  const swap = useSwapClass(selected);
   return (
     <section className="chapter" id="tour" aria-label="Dashboard tour">
       <div className="tour-heading">
         <h2>
           Inside the dashboard<span>.</span>
         </h2>
-        <fieldset className="views" aria-label="Dashboard screens">
+        <SlidingTabs
+          className="views"
+          label="Dashboard screens"
+          selected={selected}
+        >
           {screens.map((screen) => (
             <button
               type="button"
@@ -78,35 +151,34 @@ export function Tour() {
               {screen.label}
             </button>
           ))}
-        </fieldset>
+        </SlidingTabs>
       </div>
       <div className="preview">
         <a
-          href={`${image}.png`}
+          href={`/screenshots/${active.file}${dark ? "" : "_light"}.png`}
           target="_blank"
           rel="noopener"
           aria-label={`Open full-size ${active.label} screenshot`}
         >
-          <picture>
-            <source
-              media="(max-width: 540px)"
-              srcSet={`${image}_mobile.webp`}
-            />
-            <img
-              loading="lazy"
-              src={`${image}.webp`}
-              alt={`llama-dash · ${active.label}`}
-            />
-          </picture>
+          <Screenshot
+            file={active.file}
+            alt={`llama-dash · ${active.label}`}
+            dark={dark}
+            fade={swap !== undefined}
+          />
           <span>
             <Expand />
           </span>
         </a>
       </div>
-      <div className="tour-info" aria-live="polite">
-        <h3>{active.title}</h3>
-        <p className="answer">{active.caption}</p>
-        <DocsLink path={`dashboard/${active.id}`}>{active.label} docs</DocsLink>
+      <div className={`tour-info ${swap ?? ""}`} aria-live="polite">
+        <Fragment key={active.id}>
+          <h3>{active.title}</h3>
+          <p className="answer">{active.caption}</p>
+          <DocsLink path={`dashboard/${active.id}`}>
+            {active.label} docs
+          </DocsLink>
+        </Fragment>
       </div>
     </section>
   );

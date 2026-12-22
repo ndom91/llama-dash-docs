@@ -1,8 +1,9 @@
 import { Check, Copy } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useState } from "react";
 import { githubUrl } from "@/components/github";
 import { Cable } from "./illustrations";
 import { DocsLink } from "./links";
+import { useSwapClass } from "./use-swap-class";
 
 const exampleOrigin = "https://llama-dash.example.com";
 
@@ -86,7 +87,10 @@ function CopyButton({ text, label }: { text: string; label: string }) {
         onClick={copy}
         aria-label={`Copy ${label}`}
       >
-        {status === "Copied" ? <Check /> : <Copy />}
+        <span className="copy-icon" data-copied={status === "Copied"}>
+          <Copy />
+          <Check />
+        </span>
         <span>{status}</span>
       </button>
       {/* The button's fixed label hides its text from screen readers. */}
@@ -184,6 +188,9 @@ export function Clients() {
   const [client, setClient] = useState<keyof typeof clients>("curl");
   const text = clients[client];
   const isConfig = client === "claude-code" || client === "opencode";
+  // The API examples share their instructions, so those don't animate.
+  const instructions = isConfig ? client : "api";
+  const swap = useSwapClass(instructions);
   return (
     <section className="chapter" id="clients">
       <div className="client-copy">
@@ -191,8 +198,10 @@ export function Clients() {
         <h2>
           Connect a client<span>.</span>
         </h2>
-        <div aria-live="polite">
-          <ClientInstructions client={client} />
+        <div className={swap} aria-live="polite">
+          <Fragment key={instructions}>
+            <ClientInstructions client={client} />
+          </Fragment>
         </div>
       </div>
       <div className="snippet">

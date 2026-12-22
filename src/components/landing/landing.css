@@ -6,6 +6,17 @@
   font-weight: 100 900;
   font-display: swap;
 }
+@keyframes ld-swap {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+@keyframes ld-fade {
+  from {
+    opacity: 0;
+  }
+}
 /* The landing page's block cursor and the light/dark documentation palette. */
 .ld-root {
   --mono: var(--font-mono);
@@ -42,6 +53,7 @@
   --action: var(--ink);
   --diagram: var(--panel);
   --inset: 5px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --panel: #fff;
   --divider: var(--rule);
   color: var(--ink);
@@ -220,6 +232,22 @@
     width: 15px;
     transform: rotate(-45deg);
     margin-left: -5px;
+  }
+  .doclink svg,
+  .github svg {
+    transition: translate var(--motion, 0.2s);
+  }
+  @media (hover: hover) {
+    .doclink:hover svg {
+      translate: 3px;
+    }
+    .github:hover svg:last-child,
+    .project-links .doclink:hover svg {
+      translate: 2px -2px;
+    }
+  }
+  .swap > * {
+    animation: ld-swap var(--motion, 0.15s) ease-out;
   }
   .switch {
     display: grid;
@@ -471,6 +499,29 @@
 
   .views [aria-pressed="true"] {
     box-shadow: inset 0 -2px var(--green);
+  }
+  .tabs {
+    position: relative;
+  }
+  .tabs-line {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 2px;
+    background: var(--green);
+    pointer-events: none;
+    transition:
+      translate var(--motion, 0.25s) var(--ease),
+      width var(--motion, 0.25s) var(--ease);
+  }
+  .tabs[data-sliding] {
+    .tabs-line {
+      display: block;
+    }
+    [aria-pressed="true"] {
+      box-shadow: none;
+    }
   }
   .views button {
     white-space: nowrap;

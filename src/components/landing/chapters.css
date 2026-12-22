@@ -91,8 +91,18 @@
   }
   .preview a {
     position: relative;
-    display: block;
+    display: grid;
     cursor: zoom-in;
+  }
+  .preview picture {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  .preview [data-state="loading"] {
+    opacity: 0;
+  }
+  .preview [data-state="entering"] {
+    animation: ld-fade var(--motion, 0.25s) ease-in-out;
   }
   .preview img {
     border-radius: var(--inset);
@@ -112,6 +122,7 @@
     border-radius: 4px;
     width: 36px;
     height: 36px;
+    transition: background-color var(--motion, 0.16s);
   }
   .preview a:hover span {
     background: #292c2a;
@@ -220,6 +231,22 @@
   }
   button[data-copy] svg {
     width: 16px;
+  }
+  .copy-icon {
+    display: grid;
+  }
+  .copy-icon svg {
+    grid-area: 1 / 1;
+    transition:
+      opacity var(--motion, 0.25s) ease-in-out,
+      filter var(--motion, 0.25s) ease-in-out,
+      scale var(--motion, 0.25s) ease-in-out;
+  }
+  .copy-icon[data-copied="false"] svg:last-child,
+  .copy-icon[data-copied="true"] svg:first-child {
+    opacity: 0;
+    filter: blur(2px);
+    scale: 0.25;
   }
   pre {
     font: clamp(13px, 1.03vw, 16px) / 1.78 var(--mono);
@@ -350,6 +377,10 @@
     padding: 0 17px;
     border-radius: 4px;
     border: 1px solid var(--divider);
+    transition:
+      color var(--motion, 0.16s),
+      background-color var(--motion, 0.16s),
+      border-color var(--motion, 0.16s);
   }
   .shell {
     position: relative;
@@ -526,7 +557,7 @@
     .toolbar [data-copy] {
       min-width: 6ch;
     }
-    .toolbar [data-copy] svg {
+    .toolbar .copy-icon {
       display: none;
     }
     .project-links {

@@ -89,6 +89,13 @@
     text-align: left;
     min-height: 44px;
   }
+  .specimen button,
+  .transcript summary,
+  .pipeline :is(li, span) {
+    transition:
+      color var(--motion, 0.16s),
+      background-color var(--motion, 0.16s);
+  }
   .specimen button:focus-visible {
     outline-offset: -3px;
   }
@@ -100,6 +107,21 @@
   }
   .transcript {
     --gutter: clamp(12px, 1.4vw, 20px);
+    /* Lets the panels animate to height: auto. Elsewhere the height snaps. */
+    interpolate-size: allow-keywords;
+  }
+  .transcript details::details-content {
+    height: 0;
+    opacity: 0;
+    overflow: clip;
+    transition:
+      height var(--motion, 0.25s) var(--ease),
+      opacity var(--motion, 0.25s) var(--ease),
+      content-visibility var(--motion, 0.25s) allow-discrete;
+  }
+  .transcript details[open]::details-content {
+    height: auto;
+    opacity: 1;
   }
   .transcript .message {
     display: grid;
@@ -133,6 +155,7 @@
     width: 1.1em;
     height: 1.1em;
     color: var(--secondary);
+    transition: transform var(--motion, 0.25s) var(--ease);
   }
   .transcript details[open] svg {
     transform: rotate(90deg);
@@ -320,6 +343,7 @@
     display: block;
     background: var(--green);
     height: 100%;
+    transition: width var(--motion, 0.25s) var(--ease);
   }
   /* Fits "120,000", so the meters above it share a left edge. */
   .meter-value {

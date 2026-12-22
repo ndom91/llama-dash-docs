@@ -1,8 +1,9 @@
 import { ArrowRight } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { GitHubIcon, githubUrl } from "@/components/github";
 import { Board, BoardDefs } from "./board";
 import { DocsLink } from "./links";
+import { useSwapClass } from "./use-swap-class";
 
 const layers = [
   {
@@ -43,6 +44,7 @@ type Layer = (typeof layers)[number];
 
 export function Stack() {
   const [active, setActive] = useState<Layer>(layers[1]);
+  const swap = useSwapClass(active.name);
   return (
     <>
       <section className="hero" id="architecture">
@@ -120,10 +122,12 @@ export function Stack() {
           </figcaption>
         </figure>
       </section>
-      <section className="explain" aria-live="polite">
-        <h2>{active.title}</h2>
-        <p>{active.description}</p>
-        <DocsLink path={active.path}>{active.link}</DocsLink>
+      <section className={`explain ${swap ?? ""}`} aria-live="polite">
+        <Fragment key={active.name}>
+          <h2>{active.title}</h2>
+          <p>{active.description}</p>
+          <DocsLink path={active.path}>{active.link}</DocsLink>
+        </Fragment>
       </section>
     </>
   );
