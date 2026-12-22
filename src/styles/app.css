@@ -15,10 +15,38 @@
   font-weight: 400;
   font-display: swap;
 }
+/* System fonts scaled to the web fonts' metrics, so text doesn't move when the
+   real font arrives. */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 107.36%;
+  ascent-override: 90.23%;
+  descent-override: 22.47%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "geistMono Menlo";
+  src: local("Menlo"), local("Menlo-Regular");
+  size-adjust: 99.66%;
+  ascent-override: 100.84%;
+  descent-override: 29.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "geistMono Consolas";
+  src: local("Consolas");
+  size-adjust: 109.13%;
+  ascent-override: 92.09%;
+  descent-override: 27.03%;
+  line-gap-override: 0%;
+}
 
 :root {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "geistMono", ui-monospace, monospace;
+  --font-sans: "Inter", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    "geistMono", "geistMono Menlo", "geistMono Consolas", ui-monospace,
+    monospace;
   color-scheme: light dark;
 
   --color-fd-background: #fbf9f4;

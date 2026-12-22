@@ -7,6 +7,26 @@
   font-weight: 100 900;
   font-display: swap;
 }
+/* Arial scaled to Geist's metrics, see app.css. The widths were measured on
+   this page's text, because average letter widths came out too wide. */
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial"), local("ArialMT");
+  font-weight: 100 499;
+  size-adjust: 102.05%;
+  ascent-override: 98.48%;
+  descent-override: 28.91%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 500 900;
+  size-adjust: 98.9%;
+  ascent-override: 101.62%;
+  descent-override: 29.83%;
+  line-gap-override: 0%;
+}
 @keyframes ld-swap {
   from {
     opacity: 0;
@@ -26,6 +46,7 @@ html:has(.ld-root .viewer[open]) {
   --mono: var(--font-mono);
   font:
     16px / 1.5 Geist,
+    "Geist Fallback",
     sans-serif;
   --brand: #2ce68c;
   --green: #0f9a55;
@@ -101,6 +122,7 @@ html:has(.ld-root .viewer[open]) {
     cursor: pointer;
     font:
       16px / 1.5 Geist,
+      "Geist Fallback",
       sans-serif;
   }
   a {
@@ -123,7 +145,7 @@ html:has(.ld-root .viewer[open]) {
 
   code,
   pre {
-    font-family: geistMono, monospace;
+    font-family: var(--mono);
   }
   nav,
   nav a,
@@ -151,9 +173,7 @@ html:has(.ld-root .viewer[open]) {
   footer {
     gap: 22px;
     flex-wrap: wrap;
-    font:
-      13px geistMono,
-      monospace;
+    font: 13px var(--mono);
   }
   @media (prefers-reduced-motion: reduce) {
     & {

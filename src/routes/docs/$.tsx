@@ -5,10 +5,12 @@ import { useFumadocsLoader } from "fumadocs-core/source/client";
 import { DocsLayout } from "fumadocs-ui/layouts/glass";
 import { Suspense } from "react";
 import { clientLoader } from "@/components/docs-content";
+import { preloadFont } from "@/lib/fonts";
 import { baseOptions } from "@/lib/layout.shared";
 import { slugsToMarkdownPath, source } from "@/lib/source";
 
 export const Route = createFileRoute("/docs/$")({
+  head: () => ({ links: [preloadFont("inter-regular.woff2")] }),
   component: Page,
   loader: async ({ params }) => {
     const slugs = params._splat?.split("/") ?? [];

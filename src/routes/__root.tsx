@@ -8,6 +8,7 @@ import {
 import { useTheme } from "fumadocs-ui/provider/base";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
 import { lazy } from "react";
+import { preloadFont } from "@/lib/fonts";
 import { appName, siteUrl } from "@/lib/shared";
 import appCss from "@/styles/app.css?url";
 
@@ -43,6 +44,7 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      preloadFont("geistmono-variable.woff2"),
       { rel: "stylesheet", href: appCss },
     ],
     scripts: [

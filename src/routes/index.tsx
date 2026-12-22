@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LandingPage } from "@/components/landing/landing";
+import { preloadFont } from "@/lib/fonts";
 import { siteUrl } from "@/lib/shared";
 
 const title = "llama-dash — self-hosted inference gateway";
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: description },
       { property: "og:url", content: `${siteUrl}/` },
     ],
+    links: [preloadFont("geist.woff2")],
   }),
   component: Home,
 });
