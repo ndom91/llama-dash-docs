@@ -1,13 +1,7 @@
 .ld-root {
   .jump,
   .jump a,
-  .caption,
-  .presets,
-  .axis,
-  .net-diagram,
-  .key-config > div,
-  .key-config dd,
-  .pipeline li {
+  .caption {
     display: flex;
     align-items: center;
   }
@@ -47,7 +41,7 @@
   .feature :where(h2) span {
     color: var(--green);
   }
-  .feature p {
+  .feature-copy p {
     font-size: clamp(17px, 1.3vw, 21px);
     line-height: 1.55;
     letter-spacing: -0.016em;
@@ -70,6 +64,7 @@
     border: 1px solid var(--stroke);
     border-radius: var(--inset);
     overflow: hidden;
+    container-type: inline-size;
     font: clamp(12px, 0.97vw, 15px) / 1.5 var(--mono);
   }
   .caption {
@@ -90,9 +85,7 @@
     text-align: left;
     min-height: 44px;
   }
-  .specimen button,
-  .transcript summary,
-  .pipeline :is(li, span) {
+  .specimen :is(button, summary, li) {
     transition:
       color var(--motion, 0.16s),
       background-color var(--motion, 0.16s);
@@ -106,265 +99,6 @@
   .specimen b {
     font-weight: 500;
   }
-  .transcript {
-    --gutter: clamp(12px, 1.4vw, 20px);
-    /* Lets the panels animate to height: auto. Elsewhere the height snaps. */
-    interpolate-size: allow-keywords;
-  }
-  .transcript details::details-content {
-    height: 0;
-    opacity: 0;
-    overflow: clip;
-    transition:
-      height var(--motion, 0.25s) var(--ease),
-      opacity var(--motion, 0.25s) var(--ease),
-      content-visibility var(--motion, 0.25s) allow-discrete;
-  }
-  .transcript details[open]::details-content {
-    height: auto;
-    opacity: 1;
-  }
-  .transcript .message {
-    display: grid;
-    gap: 4px;
-    padding: 16px var(--gutter);
-  }
-  .transcript .message b {
-    color: var(--secondary);
-  }
-  .transcript details,
-  .transcript .message:last-child {
-    border-top: 1px solid var(--divider);
-  }
-  .transcript summary {
-    display: flex;
-    align-items: center;
-    gap: 0.8em;
-    padding: 12px var(--gutter);
-    min-height: 44px;
-    cursor: pointer;
-    list-style: none;
-    outline-offset: -3px;
-  }
-  .transcript summary::-webkit-details-marker {
-    display: none;
-  }
-  .transcript summary:hover {
-    background: var(--tab);
-  }
-  .transcript svg {
-    width: 1.1em;
-    height: 1.1em;
-    color: var(--secondary);
-    transition: transform var(--motion, 0.25s) var(--ease);
-  }
-  .transcript details[open] svg {
-    transform: rotate(90deg);
-  }
-  .transcript summary span {
-    margin-left: auto;
-  }
-  .transcript summary span,
-  .transcript ins {
-    color: var(--mark);
-  }
-  .transcript summary .failed,
-  .transcript del {
-    color: var(--warning);
-  }
-  .transcript .tool-result {
-    background: var(--tab);
-    padding: 12px var(--gutter) 12px calc(var(--gutter) + 1.9em);
-    overflow-wrap: anywhere;
-  }
-  .transcript ins,
-  .transcript del {
-    display: block;
-    text-decoration: none;
-    line-height: 1.8;
-  }
-  .histogram {
-    margin: 21px 22px 0;
-    height: 68px;
-    display: flex;
-    gap: 2px;
-    align-items: end;
-    border-bottom: 1px solid var(--stroke);
-  }
-  .histogram i {
-    flex: 1;
-    background: var(--green);
-    opacity: 0.85;
-  }
-  .axis {
-    justify-content: space-between;
-    padding: 7px 22px 14px;
-    color: var(--secondary);
-    font-size: max(12px, 0.84em);
-  }
-  .records button,
-  .pipeline li {
-    display: grid;
-    align-items: center;
-    width: 100%;
-    gap: 12px;
-    padding: 13px 20px;
-    border-top: 1px solid var(--divider);
-  }
-  #history .records button {
-    grid-template-columns: 8ch 1fr 11ch 7ch;
-  }
-  #network .records button {
-    grid-template-columns: 1fr 6ch 7ch 7ch;
-  }
-  .records button b:last-child {
-    text-align: right;
-  }
-  .records button > * {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .records time,
-  .records span,
-  .specimen dt,
-  .pipeline span {
-    color: var(--secondary);
-  }
-  .records [aria-pressed="true"],
-  .hit {
-    background: var(--selected);
-    color: var(--mark);
-  }
-  .records [aria-pressed="true"] b,
-  .pipeline .hit span,
-  .records .ok {
-    color: var(--mark);
-  }
-  .records .denied {
-    color: var(--warning);
-  }
-  .specimen :is(dl, dd, ol) {
-    margin: 0;
-  }
-  .stats {
-    display: grid;
-    grid-template-columns: 1.4fr 1fr 1fr 0.85fr;
-    gap: 8px;
-    padding: 18px 20px;
-    border-top: 1px solid var(--divider);
-  }
-  .stats dt {
-    font-size: max(12px, 0.87em);
-    margin-bottom: 4px;
-  }
-  .stats dd {
-    font-weight: 500;
-  }
-  .stats > :only-child {
-    grid-column: 1 / -1;
-  }
-  .net-diagram {
-    padding: 34px 22px;
-    gap: 8px;
-  }
-  .net-diagram b {
-    color: var(--mark);
-    padding: 6px 10px;
-    background: var(--selected);
-    font-size: max(12px, 0.93em);
-    border: 1px solid currentColor;
-  }
-  .net-diagram i {
-    flex: 1;
-    border-top: 1px dashed var(--mark);
-    position: relative;
-  }
-  .net-diagram i:after {
-    content: "";
-    position: absolute;
-    right: 1px;
-    top: -4px;
-    width: 6px;
-    height: 6px;
-    transform: rotate(45deg);
-    border-right: 1px solid var(--mark);
-    border-top: 1px solid var(--mark);
-  }
-  .net-diagram.blocked i:last-of-type {
-    border-color: var(--warning);
-  }
-  .net-diagram.blocked i:last-of-type:after {
-    transform: none;
-    width: 2px;
-    background: var(--warning);
-    border: 0;
-    height: 9px;
-    top: -5px;
-  }
-  .presets {
-    gap: 22px;
-    padding: 3px 20px 0;
-  }
-  .presets button {
-    color: var(--secondary);
-    padding-block: 14px;
-  }
-  .presets button:hover {
-    background: transparent;
-    color: var(--mark);
-  }
-  .presets [aria-pressed="true"] {
-    color: var(--mark);
-    box-shadow: inset 0 -2px var(--green);
-  }
-  .key-config > div {
-    justify-content: space-between;
-    padding: 17px 20px;
-    gap: 16px;
-    border-top: 1px solid var(--divider);
-  }
-  .key-config dd {
-    gap: 13px;
-    text-align: right;
-    font-weight: 500;
-  }
-  .meter {
-    width: clamp(70px, 11vw, 200px);
-    background: var(--divider);
-    display: block;
-    height: 10px;
-    mask-image: repeating-linear-gradient(
-      to right,
-      #000 0 4px,
-      transparent 4px 6px
-    );
-  }
-  .meter i {
-    display: block;
-    background: var(--green);
-    height: 100%;
-    transition: width var(--motion, 0.25s) var(--ease);
-  }
-  /* Fits "120,000", so the meters above it share a left edge. */
-  .meter-value {
-    min-width: 7ch;
-  }
-  .pipeline {
-    list-style: none;
-    padding: 0;
-  }
-  .pipeline li {
-    grid-template-columns: auto 1fr auto;
-    gap: 20px;
-    padding-block: 16px;
-  }
-  .destination {
-    padding: 17px 20px;
-    border-top: 1px solid var(--divider);
-    font-weight: 550;
-    color: var(--mark);
-  }
   @media (max-width: 1120px) {
     .jump a {
       font-size: 13px;
@@ -376,18 +110,6 @@
     .feature {
       gap: 4%;
     }
-    .records button,
-    .pipeline li {
-      padding-inline: 14px;
-      gap: 8px;
-    }
-    .stats {
-      padding-inline: 14px;
-    }
-    .net-diagram {
-      padding-inline: 14px;
-    }
-
     .feature .doclink {
       font-size: 12px;
     }
@@ -424,14 +146,6 @@
       margin-top: 0;
       max-width: 56ch;
     }
-    .wide .stats,
-    #network.wide .records button {
-      grid-template-columns: 1.6fr 1fr 1fr 1fr;
-      gap: 12px;
-    }
-    .wide .records button b:last-child {
-      text-align: left;
-    }
     /* Subgrid lines up the paired demos when one description runs longer. */
     #features > .half {
       grid-column: auto;
@@ -452,14 +166,8 @@
     }
   }
   @media (min-width: 861px) and (max-width: 1010px) {
-    .split .stats {
-      grid-template-columns: 1fr 1fr;
-    }
     .drawing {
       padding: 0;
-    }
-    .records button {
-      gap: 5px;
     }
   }
   @media (max-width: 960px) {
@@ -476,16 +184,13 @@
       gap: 26px;
       padding: 46px 0;
     }
-    .feature p {
+    .feature-copy p {
       max-width: 56ch;
       margin: 16px 0 18px;
     }
 
     .feature .doclink {
       font-size: 14px;
-    }
-    .meter {
-      width: 20vw;
     }
   }
   @media (max-width: 700px) {
@@ -512,97 +217,10 @@
       font-size: 12px;
       gap: 8px;
     }
-    .stats {
-      grid-template-columns: 1fr 1fr;
-      row-gap: 14px;
-    }
-    .records time,
-    #network .records button > span:nth-child(3) {
-      display: none;
-    }
-    #history .records button {
-      grid-template-columns: 1fr auto 7ch;
-    }
-    #network .records button {
-      grid-template-columns: 1fr 6ch 6ch;
-    }
-    .records button {
-      padding-inline: 10px;
-      gap: 6px;
-    }
-    .net-diagram {
-      padding: 24px 10px;
-      gap: 5px;
-    }
-    .net-diagram b {
-      padding: 5px;
-    }
-    .presets {
-      padding: 0 12px;
-      gap: 20px;
-    }
-    .key-config > div {
-      padding: 15px 12px;
-      gap: 6px;
-    }
-    .pipeline li {
-      gap: 10px;
-      padding-inline: 12px;
-    }
-    .destination {
-      padding: 14px 12px;
-    }
-    .histogram {
-      margin: 16px 12px 0;
-      gap: 1px;
-      height: 48px;
-    }
-    .axis {
-      padding: 7px 12px 12px;
-    }
   }
   @media (max-width: 380px) {
     .jump svg {
       display: none;
-    }
-    .key-config dd {
-      gap: 6px;
-    }
-    .meter {
-      width: 46px;
-    }
-  }
-  /* The smallest phones drop a column to keep the text at 12px. */
-  @media (max-width: 350px) {
-    #history .records button {
-      grid-template-columns: 1fr 7ch;
-    }
-    #history .records button > span,
-    #network .records button > b:last-child {
-      display: none;
-    }
-    #network .records button {
-      grid-template-columns: 1fr 6ch;
-    }
-    .net-diagram {
-      flex-direction: column;
-    }
-    .net-diagram i {
-      flex: none;
-      height: 18px;
-      border-top: 0;
-      border-left: 1px dashed var(--mark);
-    }
-    .net-diagram i:after {
-      right: -3px;
-      top: 10px;
-      transform: rotate(135deg);
-    }
-    .net-diagram.blocked i:last-of-type:after {
-      width: 9px;
-      height: 2px;
-      right: -4px;
-      top: 16px;
     }
   }
 }

@@ -1,5 +1,6 @@
 @import "./chapters.css";
 @import "./features.css";
+@import "./demos/demos.css";
 @font-face {
   font-family: Geist;
   src: url("/fonts/geist.woff2") format("woff2");
@@ -45,6 +46,7 @@
   --mark: #08673f;
   --secondary: #474f49;
   --warning: #a33510;
+  --caution: #805300;
   --selected: #e0f6e8;
   --stroke: #b7c1b6;
   --tab: #f2f4ee;
@@ -80,6 +82,7 @@
   --mark: var(--brand);
   --secondary: #a7b3af;
   --warning: #ffa077;
+  --caution: #e9c46a;
   --selected: #0c3021;
   --stroke: #35403c;
   --panel: #0e1114;
@@ -475,9 +478,6 @@
     color: var(--on-primary);
     background: var(--primary);
     border-color: var(--primary);
-  }
-  .records [aria-pressed="true"]:hover {
-    background: var(--selected);
   }
   .dark & .doclink {
     color: var(--brand);
