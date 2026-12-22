@@ -110,7 +110,8 @@
     object-fit: cover;
     object-position: top;
   }
-  .preview a span {
+  .preview a span,
+  .viewer-stage span {
     position: absolute;
     right: 13px;
     bottom: 13px;
@@ -124,11 +125,113 @@
     height: 36px;
     transition: background-color var(--motion, 0.16s);
   }
-  .preview a:hover span {
+  .preview a:hover span,
+  .viewer-stage button:hover span {
     background: #292c2a;
   }
-  .preview svg {
+  .preview svg,
+  .viewer-stage svg {
     width: 17px;
+  }
+  .viewer {
+    --bar: 60px;
+    --edge: clamp(12px, 2vw, 32px);
+    /* Keeps it on top while it fades out, after it leaves the top layer. */
+    z-index: 100;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--paper) 86%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    opacity: 0;
+    transition:
+      opacity var(--motion, 0.15s) var(--ease),
+      display var(--motion, 0.15s) allow-discrete,
+      overlay var(--motion, 0.15s) allow-discrete;
+  }
+  .viewer[open] {
+    display: flex;
+    flex-direction: column;
+    opacity: 1;
+    transition-duration: var(--motion, 0.25s);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  .viewer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: none;
+    height: var(--bar);
+    padding-inline: var(--edge);
+    font-family: var(--mono);
+    font-weight: 500;
+  }
+  .viewer-bar button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -12px;
+  }
+  .viewer-bar button:hover {
+    color: var(--mark);
+  }
+  .viewer-stage {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    padding: 0 var(--edge) var(--edge);
+    grid-template-columns: 100%;
+    /* A fitted image never scrolls, so don't make room for scrollbars. */
+    overflow: hidden;
+    overscroll-behavior: contain;
+    scale: 0.96;
+    transition: scale var(--motion, 0.15s) var(--ease);
+  }
+  .viewer[open] .viewer-stage {
+    scale: 1;
+    transition-duration: var(--motion, 0.25s);
+    @starting-style {
+      scale: 0.96;
+    }
+  }
+  .viewer-stage button {
+    position: relative;
+    width: min(100%, (100dvh - var(--bar) - var(--edge)) * 1.58);
+    /* Unlike centering the grid, auto margins never clip the scroll area. */
+    margin: auto;
+    transform-origin: 0 0;
+    cursor: zoom-in;
+  }
+  .viewer-stage[data-zoomed="true"] {
+    grid-template-columns: auto;
+    overflow: auto;
+  }
+  .viewer-stage[data-zoomed="true"] button {
+    width: max(1500px, 160vw);
+    cursor: zoom-out;
+  }
+  .viewer-stage button:active {
+    cursor: grabbing;
+  }
+  .viewer-stage[data-zoomed="true"] span {
+    display: none;
+  }
+  .viewer-stage img {
+    width: 100%;
+    max-width: none;
+    aspect-ratio: 3002 / 1900;
+    border: 1px solid var(--stroke);
+    border-radius: var(--inset);
+    background-size: cover;
   }
   .views button {
     gap: 9px;
@@ -154,6 +257,9 @@
     border-bottom: 1px solid var(--rule);
   }
   .preview img {
+    border: 1px solid var(--stroke);
+    /* The section's own rule closes the bottom edge. */
+    border-bottom: 0;
     border-radius: 7px 7px 0 0;
   }
   .tour-info {

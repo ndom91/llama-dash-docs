@@ -18,6 +18,9 @@
     opacity: 0;
   }
 }
+html:has(.ld-root .viewer[open]) {
+  overflow: hidden;
+}
 /* The landing page's block cursor and the light/dark documentation palette. */
 .ld-root {
   --mono: var(--font-mono);

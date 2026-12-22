@@ -1,8 +1,9 @@
 import { useHydrated, useLocation, useNavigate } from "@tanstack/react-router";
 import { useTheme } from "fumadocs-ui/provider/base";
-import { Activity, Boxes, Expand, History, MessagesSquare } from "lucide-react";
+import { Activity, Boxes, History, MessagesSquare } from "lucide-react";
 import { Fragment, useState } from "react";
 import { DocsLink } from "./links";
+import { ScreenshotViewer } from "./screenshot-viewer";
 import { SlidingTabs } from "./sliding-tabs";
 import { useSwapClass } from "./use-swap-class";
 
@@ -153,24 +154,17 @@ export function Tour() {
           ))}
         </SlidingTabs>
       </div>
-      <div className="preview">
-        <a
-          href={`/screenshots/${active.file}${dark ? "" : "_light"}.png`}
-          target="_blank"
-          rel="noopener"
-          aria-label={`Open full-size ${active.label} screenshot`}
-        >
-          <Screenshot
-            file={active.file}
-            alt={`llama-dash · ${active.label}`}
-            dark={dark}
-            fade={swap !== undefined}
-          />
-          <span>
-            <Expand />
-          </span>
-        </a>
-      </div>
+      <ScreenshotViewer
+        image={`/screenshots/${active.file}${dark ? "" : "_light"}`}
+        label={active.label}
+      >
+        <Screenshot
+          file={active.file}
+          alt={`llama-dash · ${active.label}`}
+          dark={dark}
+          fade={swap !== undefined}
+        />
+      </ScreenshotViewer>
       <div className={`tour-info ${swap ?? ""}`} aria-live="polite">
         <Fragment key={active.id}>
           <h3>{active.title}</h3>
